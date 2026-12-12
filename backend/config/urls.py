@@ -51,6 +51,8 @@ urlpatterns = [
     path('api/v1/reviews/', include('apps.reviews.urls')),
     path('api/v1/notifications/', include('apps.notifications.urls')),
     path('api/v1/ai/', include('apps.ai.urls')),
+    path('api/v1/delivery/', include('apps.delivery.urls')),
+    path('api/v1/analytics/', include('apps.analytics.urls')),
 
     path(
         'api/v1/admin/',

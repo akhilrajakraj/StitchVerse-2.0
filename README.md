@@ -29,4 +29,4 @@ Tests: `python manage.py test` (backend) · `npm run lint && npm run build` (fro
 ## Layout
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Adding a feature: [docs/ADDING_A_FEATURE.md](docs/ADDING_A_FEATURE.md).
-AI features: [docs/AI.md](docs/AI.md).
+AI features: [docs/AI.md](docs/AI.md). Original project overview: [docs/OVERVIEW.md](docs/OVERVIEW.md).

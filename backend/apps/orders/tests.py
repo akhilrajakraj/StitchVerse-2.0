@@ -394,3 +394,12 @@ class MessagingAndAvailabilityTests(BaseCase):
         r = self.client.get('/api/v1/accounts/availability/', {'email': 'nobody@nowhere.test', 'phone': '0000000000'})
         self.assertFalse(r.data['email_taken'])
         self.assertFalse(r.data['phone_taken'])
+
+
+class MergedRoutesSmoke(BaseCase):
+    def test_support_ticket_and_analytics_routes_respond(self):
+        self.auth(self.customer)
+        self.assertEqual(self.client.get('/api/v1/support/tickets/').status_code, 200)
+        self.auth(self.tailor)
+        self.assertIn(self.client.get('/api/v1/analytics/tailor/').status_code, (200, 403))
+        self.assertEqual(self.client.get('/api/v1/support/contact/').status_code, 405)
