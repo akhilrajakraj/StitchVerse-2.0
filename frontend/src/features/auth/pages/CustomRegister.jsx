@@ -1,3 +1,4 @@
+import { API_V1 } from '../../../shared/services/apiClient';
 import { useAvailability } from '../hooks/useAvailability';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -77,7 +78,7 @@ export default function RegisterPage() {
 
         // 3. Send to Backend
         try {
-            const response = await fetch('http://127.0.0.1:8000/api/v1/accounts/register/', {
+            const response = await fetch(`${API_V1}/accounts/register/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)

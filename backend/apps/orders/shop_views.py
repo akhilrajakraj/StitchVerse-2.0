@@ -33,6 +33,7 @@ def serialize_order(request, o, for_tailor=False):
         'id': str(o.id), 'status': o.status, 'quantity': o.quantity,
         'unit_price': o.unit_price, 'total_amount': o.total_amount,
         'order_date': o.order_date, 'ordered_at': o.ordered_at,
+        'shipping_provider': o.shipping_provider, 'tracking_number': o.tracking_number,
         'design': {'id': str(d.id), 'name': d.name, 'image': _img(request, d)},
         'tailor_name': tp.full_name if tp else d.tailor.email,
         'customer_name': cp.full_name if cp else o.customer.email,
@@ -177,7 +178,8 @@ class TailorShipDesignOrderAPIView(APIView):
     permission_classes = [IsTailor]
 
     def post(self, request, order_id):
-        ShopServices.tailor_ship(request.user, order_id)
+        ShopServices.tailor_ship(request.user, order_id,
+                                 request.data.get('shipping_provider', ''), request.data.get('tracking_number', ''))
         return Response({'success': True, 'message': 'Marked as shipped.'})
 
 
@@ -191,3 +193,19 @@ class AdminDesignOrdersAPIView(APIView):
         if st:
             qs = qs.filter(status=st)
         return Response({'success': True, 'orders': [serialize_order(request, o) for o in qs]})
+
+
+class TailorCancelDesignOrderAPIView(APIView):
+    permission_classes = [IsTailor]
+
+    def post(self, request, order_id):
+        ShopServices.cancel_by_staff(request.user, order_id, request.data.get('reason', ''), as_tailor=True)
+        return Response({'success': True, 'message': 'Order cancelled and customer notified.'})
+
+
+class AdminCancelDesignOrderAPIView(APIView):
+    permission_classes = [IsAdminOrStaff]
+
+    def post(self, request, order_id):
+        ShopServices.cancel_by_staff(request.user, order_id, request.data.get('reason', ''))
+        return Response({'success': True, 'message': 'Order cancelled and parties notified.'})

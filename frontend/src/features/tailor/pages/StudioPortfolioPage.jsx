@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { tailorApi } from '../services/tailorApi';
 import DesignCard from '../../designs/components/DesignCard';
 
@@ -46,10 +46,8 @@ export default function StudioPortfolioPage() {
         }
     };
 
-    const handleEdit = (design) => {
-        console.log("Edit clicked for:", design.name);
-        alert("Edit feature coming soon! You clicked: " + design.name);
-    };
+    const navigate = useNavigate();
+    const handleEdit = (design) => navigate(`/tailor/designs/${design.id}/edit`);
 
     const handleView = (design) => {
         console.log("View clicked for:", design.name);

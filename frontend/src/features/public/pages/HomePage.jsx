@@ -3,6 +3,7 @@ import Features from '../components/Features';
 import Gallery from '../components/Gallery';
 import Testimonials from '../components/Testimonials';
 import CTA from '../components/CTA';
+import PhpIndexSections from '../sections/PhpIndexSections';
 
 function HomePage() {
     return (
@@ -13,6 +14,7 @@ function HomePage() {
             <Features />
             <Gallery />
             <Testimonials />
+            <PhpIndexSections />
             <CTA />
         </div>
     );

@@ -237,7 +237,8 @@ class TailorAdvanceRequestAPIView(APIView):
     def post(self, request, stitch_request_id):
         StitchWorkflowServices.tailor_advance(
             request.user, stitch_request_id,
-            request.data.get('status', ''), request.data.get('note', ''))
+            request.data.get('status', ''), request.data.get('note', ''),
+            request.data.get('shipping_provider', ''), request.data.get('tracking_number', ''))
         return _ok('Status updated.')
 
 
@@ -296,3 +297,21 @@ class RequestMessageAPIView(APIView):
         sender = 'StitchVerse Admin' if user.role == 'admin' else (getattr(user, 'full_name', '') or 'Your tailor')
         NotificationService.notify(target, subject, f'{message}\n\n— {sender}', 'stitch_request', sr.id)
         return Response({'success': True, 'message': 'Message sent.'})
+
+
+class TailorCancelRequestAPIView(APIView):
+    """Tailor withdraws a quoted request that the customer has not paid for."""
+    permission_classes = [IsTailor]
+
+    def post(self, request, stitch_request_id):
+        StitchWorkflowServices.cancel_by_staff(request.user, stitch_request_id, request.data.get('reason', ''), as_tailor=True)
+        return _ok('Request removed.')
+
+
+class AdminCancelRequestAPIView(APIView):
+    from apps.accounts.permissions import IsAdminOrStaff as _P
+    permission_classes = [_P]
+
+    def post(self, request, stitch_request_id):
+        StitchWorkflowServices.cancel_by_staff(request.user, stitch_request_id, request.data.get('reason', ''))
+        return _ok('Request cancelled and parties notified.')

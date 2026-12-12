@@ -403,3 +403,62 @@ class MergedRoutesSmoke(BaseCase):
         self.auth(self.tailor)
         self.assertIn(self.client.get('/api/v1/analytics/tailor/').status_code, (200, 403))
         self.assertEqual(self.client.get('/api/v1/support/contact/').status_code, 405)
+
+
+class ShippingAndCancelTests(BaseCase):
+    def test_ship_with_tracking_and_admin_cancel_refunds(self):
+        self.approve_tailor()
+        from apps.orders.models import StitchRequest
+        from apps.payments.models import Payment
+        self.auth(self.customer)
+        r = self.client.post('/api/v1/orders/stitchreq/',
+                             {'name': 'Shirt', 'garment_type': str(self.cat.id), 'fabric': 'cotton',
+                              'tailor': str(self.tailor.id)}, format='multipart')
+        rid = r.data['stitch_request_id']
+        self.auth(self.tailor)
+        self.assertEqual(self.client.post(f'/api/v1/orders/tailor/requests/{rid}/accept/', {'price': 900}).status_code, 200)
+        self.auth(self.customer)
+        pay = self.client.post('/api/v1/payments/pay/', {'stitch_request': str(rid), 'mode': 'card', **GOOD_CARD}, format='json')
+        self.assertEqual(pay.status_code, 201, pay.content)
+        self.auth(self.tailor)
+        s = self.client.post(f'/api/v1/orders/tailor/requests/{rid}/status/',
+                             {'status': 'shipped', 'shipping_provider': 'Delhivery', 'tracking_number': 'TRK123'})
+        self.assertEqual(s.status_code, 200, s.content)
+        sr = StitchRequest.objects.get(id=rid)
+        self.assertEqual(sr.tracking_number, 'TRK123')
+        # admin cancels a *different* paid request -> refund
+        self.auth(self.admin)
+        self.assertEqual(self.client.post(f'/api/v1/orders/admin/requests/{rid}/cancel/', {'reason': ''}).status_code, 400)
+        ok = self.client.post(f'/api/v1/orders/admin/requests/{rid}/cancel/', {'reason': 'Fraud check'})
+        self.assertEqual(ok.status_code, 200, ok.content)
+        p = Payment.objects.get(stitch_request_id=rid)
+        self.assertEqual(p.status, 'refunded')
+
+
+class AdminDetailTests(BaseCase):
+    def test_admin_detail_endpoints(self):
+        self.approve_tailor()
+        self.auth(self.admin)
+        r = self.client.get(f'/api/v1/admin/tailors/{self.tp.id}/')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertIn('stitch_requests', r.data)
+        r = self.client.get(f'/api/v1/admin/customers/{self.customer.id}/')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertIn('measurements', r.data)
+        self.auth(self.customer)
+        self.assertEqual(self.client.get(f'/api/v1/admin/customers/{self.customer.id}/').status_code, 403)
+
+
+class DesignEditTests(BaseCase):
+    def test_tailor_can_edit_own_design_only(self):
+        from apps.designs.models import Design, DesignCategory
+        self.approve_tailor()
+        cat = DesignCategory.objects.create(name='Kurtas', slug='kurtas')
+        d = Design.objects.create(tailor=self.tailor, category=cat, name='Old name', description='d', price=500)
+        self.auth(self.tailor)
+        r = self.client.patch(f'/api/v1/designs/{d.id}/', {'name': 'New name', 'price': '650.00'}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        d.refresh_from_db()
+        self.assertEqual((d.name, str(d.price)), ('New name', '650.00'))
+        self.auth(self.customer)
+        self.assertEqual(self.client.patch(f'/api/v1/designs/{d.id}/', {'name': 'Hacked'}, format='json').status_code, 404)

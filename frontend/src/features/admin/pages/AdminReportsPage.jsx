@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { parseCsv } from '../../../shared/utils/csv';
+import { parseCsv, summarize } from '../../../shared/utils/csv';
 import apiClient, { apiError } from '../../../shared/services/apiClient';
 
 const REPORTS = [
@@ -36,7 +36,7 @@ export default function AdminReportsPage() {
         setBusy(kind); setMsg('');
         try {
             const r = await apiClient.get(`/admin/reports/${kind}/`, { params: { date_from: from || undefined, date_to: to || undefined }, responseType: 'blob' });
-            setPreview({ title: label, rows: parseCsv(await r.data.text()) });
+            setPreview({ title: label, kind, rows: parseCsv(await r.data.text()) });
         } catch (e) { setMsg(apiError(e, 'Could not load report.')); } finally { setBusy(''); }
     };
 
@@ -77,6 +77,16 @@ export default function AdminReportsPage() {
                     </div>
                     <h2 className="hidden print:block text-2xl font-bold mb-1">StitchVerse — {preview.title} report</h2>
                     <p className="text-sm text-gray-500 mb-4">Generated {new Date().toLocaleString()}{from || to ? ` · ${from || '…'} to ${to || '…'}` : ''} · {Math.max(preview.rows.length - 1, 0)} rows</p>
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        {summarize(preview.kind, preview.rows).map((blk) => (
+                            <div key={blk.title} className="border border-gray-200 rounded-lg p-4">
+                                <h3 className="font-bold text-gray-800 mb-2">{blk.title}</h3>
+                                <ul className="text-sm text-gray-700 space-y-1">
+                                    {blk.items.map(([k, v]) => <li key={k} className="flex justify-between gap-3"><span>{k}</span><b>{v}</b></li>)}
+                                </ul>
+                            </div>
+                        ))}
+                    </div>
                     <table className="w-full text-sm text-left border border-gray-200">
                         <thead className="bg-gray-50"><tr>{(preview.rows[0] || []).map((h, i) => <th key={i} className="p-2 border border-gray-200 font-bold text-gray-700">{h}</th>)}</tr></thead>
                         <tbody>{preview.rows.slice(1).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className="p-2 border border-gray-200 text-gray-800">{c}</td>)}</tr>)}</tbody>

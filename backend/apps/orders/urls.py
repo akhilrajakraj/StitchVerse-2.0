@@ -2,6 +2,8 @@ from django.urls import path
 
 from .views import(
     RequestMessageAPIView,
+    TailorCancelRequestAPIView,
+    AdminCancelRequestAPIView,
     CreateStitchRequestAPIView,
     GarmentCategoryListAPIView,
     CustomerStitchRequestDetailAPIView,
@@ -17,6 +19,8 @@ from .views import(
 )
 
 from .shop_views import (
+    TailorCancelDesignOrderAPIView,
+    AdminCancelDesignOrderAPIView,
     WishlistAPIView, WishlistItemAPIView, CartAPIView, CartItemAPIView, CheckoutAPIView,
     MyDesignOrdersAPIView, MyDesignOrderDetailAPIView, CancelDesignOrderAPIView,
     ConfirmDesignDeliveryAPIView, TailorDesignOrdersAPIView, TailorShipDesignOrderAPIView,
@@ -76,4 +80,8 @@ urlpatterns = [
     path('tailor/design-orders/', TailorDesignOrdersAPIView.as_view(), name='tailor_design_orders'),
     path('tailor/design-orders/<uuid:order_id>/ship/', TailorShipDesignOrderAPIView.as_view(), name='tailor_ship_design_order'),
     path('admin/design-orders/', AdminDesignOrdersAPIView.as_view(), name='admin_design_orders'),
+    path('tailor/design-orders/<uuid:order_id>/cancel/', TailorCancelDesignOrderAPIView.as_view(), name='tailor_cancel_design_order'),
+    path('admin/design-orders/<uuid:order_id>/cancel/', AdminCancelDesignOrderAPIView.as_view(), name='admin_cancel_design_order'),
+    path('tailor/requests/<uuid:stitch_request_id>/cancel/', TailorCancelRequestAPIView.as_view(), name='tailor_cancel_request'),
+    path('admin/requests/<uuid:stitch_request_id>/cancel/', AdminCancelRequestAPIView.as_view(), name='admin_cancel_request'),
 ]

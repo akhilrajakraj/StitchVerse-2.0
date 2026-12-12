@@ -9,7 +9,9 @@ export const tailorRequestApi = {
         apiClient.post(`/orders/tailor/requests/${id}/accept/`, { price, note }).then((r) => r.data),
     reject: (id, reason) =>
         apiClient.post(`/orders/tailor/requests/${id}/reject/`, { reason }).then((r) => r.data),
-    advance: (id, status, note = '') =>
-        apiClient.post(`/orders/tailor/requests/${id}/status/`, { status, note }).then((r) => r.data),
+    advance: (id, status, note = '', extra = {}) =>
+        apiClient.post(`/orders/tailor/requests/${id}/status/`, { status, note, ...extra }).then((r) => r.data),
+    cancel: (id, reason) =>
+        apiClient.post(`/orders/tailor/requests/${id}/cancel/`, { reason }).then((r) => r.data),
     earnings: () => apiClient.get('/payments/earnings/').then((r) => r.data),
 };

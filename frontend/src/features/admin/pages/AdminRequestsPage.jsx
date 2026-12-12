@@ -2,6 +2,8 @@ import { useState, useCallback } from 'react';
 import { adminApi } from '../services/adminApi';
 import { useAdminList } from '../hooks';
 import AdminTable, { FilterTabs, ActionBtn } from '../components/AdminTable';
+import FormModal from '../../../shared/components/FormModal';
+import { composeReason, reasonFields } from '../../../shared/utils/formFields';
 import MessageModal from '../../../shared/components/MessageModal';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import { money, dateStr } from '../../../shared/utils/format';
@@ -13,7 +15,8 @@ export default function AdminRequestsPage() {
     const [msg, setMsg] = useState(null); // { id, to }
     const [sent, setSent] = useState('');
     const fetcher = useCallback(() => adminApi.requests(status), [status]);
-    const { rows, loading, flash } = useAdminList(fetcher, 'stitch_requests');
+    const { rows, loading, flash, runAction } = useAdminList(fetcher, 'stitch_requests');
+    const [cancel, setCancel] = useState(null);
 
     const columns = [
         { label: 'Request', render: (r) => <><div className="font-bold">{r.name}</div><div className="text-gray-500">{r.garment_type?.name} · {r.fabric}</div></> },
@@ -26,6 +29,7 @@ export default function AdminRequestsPage() {
         { label: 'Actions', render: (r) => (
             <div className="flex gap-2">
                 <ActionBtn color="purple" onClick={() => setMsg({ id: r.id, to: 'customer' })}>Email customer</ActionBtn>
+                {['pending', 'accepted', 'paid', 'stitching', 'shipped'].includes(r.status) && <ActionBtn color="red" onClick={() => setCancel(r)}>Cancel</ActionBtn>}
                 {r.tailor_name && <ActionBtn color="gray" onClick={() => setMsg({ id: r.id, to: 'tailor' })}>Email tailor</ActionBtn>}
             </div>
         ) },
@@ -38,6 +42,12 @@ export default function AdminRequestsPage() {
             {sent && <p className="mb-4 text-green-600 text-sm">{sent}</p>}
             <FilterTabs tabs={TABS} value={status} onChange={setStatus} />
             {loading ? <p className="text-center py-10 text-purple-500 animate-pulse">Loading…</p> : <AdminTable columns={columns} rows={rows} empty="No requests." />}
+            {cancel && (
+                <FormModal title="Cancel request & notify parties" danger fields={reasonFields(['Customer is unreachable', 'Tailor is unavailable', 'Policy violation', 'Other (specify below)'], 'Reason for cancellation')}
+                    message="The customer and tailor are emailed with your reason. Any payment is refunded." confirmText="Confirm cancellation"
+                    onCancel={() => setCancel(null)}
+                    onConfirm={async (v) => { await runAction(() => adminApi.cancelRequest(cancel.id, composeReason(v.preset, v.details))); setCancel(null); }} />
+            )}
             {msg && <MessageModal requestId={msg.id} to={msg.to} recipientLabel={msg.to} onClose={() => setMsg(null)} onSent={setSent} />}
         </>
     );

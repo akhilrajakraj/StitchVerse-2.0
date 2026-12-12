@@ -60,6 +60,8 @@ class StitchRequestSerializer(serializers.ModelSerializer):
             'reference_design',
             'expected_date',
             'priority',
+            'shipping_provider',
+            'tracking_number',
             'quoted_price',
             'status',
             'submitted_at',
@@ -221,11 +223,15 @@ class CreateStitchRequestSerializer(serializers.ModelSerializer):
             'expected_date',
             'quoted_price',
             'priority',
+            'shipping_provider',
+            'tracking_number',
         ]
         read_only_fields = [
             'id',
             'customer',  # Set from request.user in view
             'measurement',  # Set from separate endpoint
+            'shipping_provider',
+            'tracking_number',
             'reference_design',  # Set from separate endpoint
         ]
     
@@ -305,6 +311,8 @@ class StitchRequestDetailSerializer(serializers.ModelSerializer):
             'reference_design',
             'expected_date',
             'priority',
+            'shipping_provider',
+            'tracking_number',
             'quoted_price',
             'status',
             'submitted_at',

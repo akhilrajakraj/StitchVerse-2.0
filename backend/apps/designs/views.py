@@ -107,6 +107,33 @@ class TailorDesignDetailAPIView(APIView):
     """
     API endpoint of retreiving specific design details.
     """
+    def _own(self, request, design_id):
+        design = DesignSelectors.get_design_by_id(design_id)
+        if not design or design.tailor != request.user:
+            return None
+        return design
+
+    def get(self, request, design_id):
+        design = self._own(request, design_id)
+        if not design:
+            return Response({'detail': 'Design not found or unauthorized'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': DesignSerializer(design, context={'request': request}).data})
+
+    def patch(self, request, design_id):
+        """Edit name/description/price/category; optional new images replace the old ones."""
+        design = self._own(request, design_id)
+        if not design:
+            return Response({'detail': 'Design not found or unauthorized'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = CreateDesignSerializer(design, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        new_images = request.FILES.getlist('images')
+        if new_images:
+            design.images.all().delete()
+            DesignServices.upload_design_images(design, new_images)
+        return Response({'success': True, 'message': 'Design updated successfully.',
+                         'data': DesignSerializer(design, context={'request': request}).data})
+
     def delete(self, request, design_id):
         
         design = DesignSelectors.get_design_by_id(

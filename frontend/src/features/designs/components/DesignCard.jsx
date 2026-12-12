@@ -1,7 +1,9 @@
+import { API_ROOT } from '../../../shared/services/apiClient';
+
 export default function DesignCard({ design, onEdit, onDelete, onView }) {
     // Safely extract the first image from the Django relation, or use a placeholder
     const coverImage = design.images && design.images.length > 0 
-        ? `http://127.0.0.1:8000${design.images[0].image}`
+        ? (design.images[0].image.startsWith('http') ? design.images[0].image : `${API_ROOT}${design.images[0].image}`)
         : 'https://via.placeholder.com/300x300?text=No+Image';
 
     // Safely extract category name
@@ -56,6 +58,13 @@ export default function DesignCard({ design, onEdit, onDelete, onView }) {
                             className="w-8 h-8 bg-gray-50 dark:bg-gray-700 rounded-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer"
                         >
                             <i className="ri-eye-line text-gray-600 dark:text-gray-300 text-sm"></i>
+                        </button>
+                        <button
+                            onClick={() => onEdit(design)}
+                            title="Edit Design"
+                            className="w-8 h-8 bg-purple-50 dark:bg-purple-500/10 rounded-lg flex items-center justify-center hover:bg-purple-100 transition-colors cursor-pointer"
+                        >
+                            <i className="ri-edit-line text-purple-600 dark:text-purple-400 text-sm"></i>
                         </button>
                         <button 
                             onClick={() => onDelete(design.id)}

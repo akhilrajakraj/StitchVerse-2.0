@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { shopApi } from '../../designs/services/shopApi';
 import { apiError } from '../../../shared/services/apiClient';
+import FormModal from '../../../shared/components/FormModal';
+import { composeReason, reasonFields, SHIP_FIELDS } from '../../../shared/utils/formFields';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import { money, dateStr } from '../../../shared/utils/format';
 
+const CANCEL_PRESETS = ['Item is out of stock', 'Unable to fulfill the order at this time', 'Customer requested cancellation', 'Other (specify below)'];
 const TABS = [['', 'All'], ['payment_pending', 'Awaiting payment'], ['paid', 'To ship'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
 
 export default function TailorDesignOrdersPage() {
@@ -11,6 +14,7 @@ export default function TailorDesignOrdersPage() {
     const [orders, setOrders] = useState(null);
     const [msg, setMsg] = useState('');
     const [tick, setTick] = useState(0);
+    const [modal, setModal] = useState(null); // { type: 'ship'|'cancel', id }
 
     useEffect(() => {
         let alive = true;
@@ -18,9 +22,10 @@ export default function TailorDesignOrdersPage() {
         return () => { alive = false; };
     }, [status, tick]);
 
-    const ship = async (id) => {
-        try { const r = await shopApi.shipOrder(id); setMsg(r.message); setTick((t) => t + 1); }
+    const act = async (fn) => {
+        try { const r = await fn(); setMsg(r.message); setTick((t) => t + 1); }
         catch (e) { setMsg(apiError(e)); }
+        setModal(null);
     };
 
     return (
@@ -51,10 +56,22 @@ export default function TailorDesignOrdersPage() {
                             <StatusBadge status={o.status} />
                             <p className="font-bold text-gray-900 dark:text-white mt-1">{money(o.total_amount)}</p>
                         </div>
-                        {o.status === 'paid' && <button onClick={() => ship(o.id)} className="px-5 py-2 rounded-lg font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>}
+                        <div className="flex flex-col gap-2">
+                            {o.status === 'paid' && <button onClick={() => setModal({ type: 'ship', id: o.id })} className="px-5 py-2 rounded-lg font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>}
+                            {['paid', 'payment_pending'].includes(o.status) && <button onClick={() => setModal({ type: 'cancel', id: o.id })} className="px-5 py-2 rounded-lg font-bold text-red-600 border border-red-300 hover:bg-red-50">Cancel order</button>}
+                        </div>
+                        {o.tracking_number && <p className="w-full text-xs text-gray-500">Courier: {o.shipping_provider} · Tracking no. {o.tracking_number}</p>}
                     </div>
                 ))}
             </div>
+            {modal?.type === 'ship' && (
+                <FormModal title="Send shipping details" message="The customer is notified with these details." fields={SHIP_FIELDS} confirmText="Mark shipped"
+                    onCancel={() => setModal(null)} onConfirm={(v) => act(() => shopApi.shipOrder(modal.id, v))} />
+            )}
+            {modal?.type === 'cancel' && (
+                <FormModal title="Cancel this order?" message="The customer is notified and any payment is refunded." danger fields={reasonFields(CANCEL_PRESETS, 'Reason for cancellation')} confirmText="Confirm cancellation"
+                    onCancel={() => setModal(null)} onConfirm={(v) => act(() => shopApi.tailorCancelOrder(modal.id, composeReason(v.preset, v.details)))} />
+            )}
         </div>
     );
 }

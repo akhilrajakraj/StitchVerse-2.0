@@ -12,5 +12,8 @@ export const adminApi = {
     requests: (status) => get('/admin/requests/', { status }),
     payments: () => get('/admin/payments/'),
     designs: () => get('/admin/designs/'),
+    tailorDetail: (id) => get(`/admin/tailors/${id}/`),
+    customerDetail: (id) => get(`/admin/customers/${id}/`),
+    cancelRequest: (id, reason) => apiClient.post(`/orders/admin/requests/${id}/cancel/`, { reason }).then((r) => r.data),
     designAction: (id, action, reason) => act(`/admin/designs/${id}/action/`, action, reason),
 };

@@ -34,6 +34,8 @@ import TailorRequestDetailPage from '../features/tailor/pages/TailorRequestDetai
 import TailorEarningsPage from '../features/tailor/pages/TailorEarningsPage';
 import CustomerDesignFeed from '../features/designs/pages/CustomerDesignFeed';
 import CustomerDesignDetail from '../features/designs/pages/CustomerDesignDetail';
+import EditDesignPage from '../features/tailor/pages/EditDesignPage';
+import AdminDetailPage from '../features/admin/pages/AdminDetailPage';
 import RequestCustomization from '../features/designs/pages/RequestCustomization';
 import CustomerCart from '../features/customer/pages/CustomerCart';
 import CustomerWishlist from '../features/customer/pages/CustomerWishlist';
@@ -140,6 +142,7 @@ export default function AppRoutes() {
                 
                 
                 
+                    <Route path="/tailor/designs/:id/edit" element={<ProtectedRoute allowedRoles={['tailor']}><EditDesignPage /></ProtectedRoute>} />
                     <Route path="/tailor/upload" element={<ProtectedRoute allowedRoles={['tailor']}><UploadDesignPage /></ProtectedRoute>} />
                     <Route path="/tailor/profile" element={<ProtectedRoute allowedRoles={['tailor']}><TailorProfilePage /></ProtectedRoute>} />
                     <Route path="/tailor/portfolio" element={<ProtectedRoute allowedRoles={['tailor']}><StudioPortfolioPage /></ProtectedRoute>} />
@@ -166,6 +169,8 @@ export default function AppRoutes() {
                 
                 <Route path="/admin/tailors" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminTailorsPage /></ProtectedRoute>} />
                 <Route path="/admin/customers" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminCustomersPage /></ProtectedRoute>} />
+                <Route path="/admin/tailors/:id" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminDetailPage kind="tailor" /></ProtectedRoute>} />
+                <Route path="/admin/customers/:id" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminDetailPage kind="customer" /></ProtectedRoute>} />
                 <Route path="/admin/orders" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminRequestsPage /></ProtectedRoute>} />
                 <Route path="/admin/design-orders" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminDesignOrdersPage /></ProtectedRoute>} />
                 <Route path="/admin/reviews" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminReviewsPage /></ProtectedRoute>} />

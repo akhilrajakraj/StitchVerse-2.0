@@ -198,18 +198,60 @@ class StitchWorkflowServices:
 
     @classmethod
     @transaction.atomic
-    def tailor_advance(cls, tailor, stitch_request_id, to_status, note=''):
+    def tailor_advance(cls, tailor, stitch_request_id, to_status, note='', provider='', tracking=''):
         if to_status not in (OrderStatus.STITCHING, OrderStatus.SHIPPED):
             raise ValidationError({'status': 'Tailors can only mark a request as stitching or shipped.'})
         sr = cls._locked(stitch_request_id)
         if sr.tailor_id != tailor.id:
             raise NotFound('Stitch request not found.')
+        if to_status == OrderStatus.SHIPPED:
+            sr.shipping_provider = (provider or '').strip()[:100]
+            sr.tracking_number = (tracking or '').strip()[:100]
+            sr.save(update_fields=['shipping_provider', 'tracking_number'])
+            if sr.tracking_number:
+                note = (note + ' ' if note else '') + f'Courier: {sr.shipping_provider}, tracking no. {sr.tracking_number}'
         cls.transition(sr, to_status, tailor, note)
         label = 'is being stitched' if to_status == OrderStatus.STITCHING else 'has been shipped'
+        if to_status == OrderStatus.SHIPPED and sr.tracking_number:
+            label += f' (courier: {sr.shipping_provider}, tracking no. {sr.tracking_number})'
         NotificationService.notify(
             sr.customer, f'Order update: {sr.name}',
             f'Your order "{sr.name}" {label}.', 'stitch_request', sr.id,
         )
+        return sr
+
+    @classmethod
+    @transaction.atomic
+    def cancel_by_staff(cls, actor, stitch_request_id, reason, as_tailor=False):
+        """Tailor withdraws an accepted-but-unpaid request, or admin cancels any open request."""
+        from apps.payments.services import PaymentService
+        sr = cls._locked(stitch_request_id)
+        if as_tailor:
+            if sr.tailor_id != actor.id:
+                raise NotFound('Stitch request not found.')
+            allowed = {OrderStatus.ACCEPTED}
+        else:
+            allowed = {OrderStatus.PENDING, OrderStatus.ACCEPTED, OrderStatus.PAID,
+                       OrderStatus.STITCHING, OrderStatus.SHIPPED}
+        if sr.status not in allowed:
+            raise ValidationError('This request can no longer be cancelled.')
+        if not (reason or '').strip():
+            raise ValidationError({'reason': 'A reason is required.'})
+        previous = sr.status
+        sr.status = OrderStatus.CANCELLED
+        sr.save(update_fields=['status', 'updated_at'])
+        OrderStatusLog.objects.create(stitch_request=sr, from_status=previous, to_status=OrderStatus.CANCELLED,
+                                      changed_by=actor, note=reason)
+        PaymentService.refund(stitch_request=sr)
+        who = 'your tailor' if as_tailor else 'StitchVerse admin'
+        NotificationService.notify(
+            sr.customer, f'Request cancelled: {sr.name}',
+            f'Your request "{sr.name}" was cancelled by {who}. Reason: {reason}. Any payment is refunded.',
+            'stitch_request', sr.id)
+        if not as_tailor and sr.tailor:
+            NotificationService.notify(
+                sr.tailor, f'Request cancelled: {sr.name}',
+                f'Admin cancelled request "{sr.name}". Reason: {reason}.', 'stitch_request', sr.id)
         return sr
 
     # ---------- customer actions ----------
@@ -374,15 +416,42 @@ class ShopServices:
 
     @classmethod
     @transaction.atomic
-    def tailor_ship(cls, tailor, order_id):
+    def tailor_ship(cls, tailor, order_id, provider='', tracking=''):
         o = cls._locked_order(order_id, design__tailor=tailor)
         if o.status != DesignOrderStatus.PAID:
             raise ValidationError('Only paid orders can be shipped.')
         o.status = DesignOrderStatus.SHIPPED
-        o.save(update_fields=['status', 'updated_at'])
+        o.shipping_provider = (provider or '').strip()[:100]
+        o.tracking_number = (tracking or '').strip()[:100]
+        o.save(update_fields=['status', 'shipping_provider', 'tracking_number', 'updated_at'])
+        extra = f' Courier: {o.shipping_provider}, tracking no. {o.tracking_number}.' if o.tracking_number else ''
         NotificationService.notify(
             o.customer, f'Order shipped: {o.design.name}',
-            f'Your order for "{o.design.name}" has been shipped.', 'design_order', o.id)
+            f'Your order for "{o.design.name}" has been shipped.{extra}', 'design_order', o.id)
+        return o
+
+    @classmethod
+    @transaction.atomic
+    def cancel_by_staff(cls, actor, order_id, reason, as_tailor=False):
+        """Tailor (own order) or admin cancels an order with a reason; paid money is refunded."""
+        from apps.payments.services import PaymentService
+        o = cls._locked_order(order_id, **({'design__tailor': actor} if as_tailor else {}))
+        if o.status not in (DesignOrderStatus.PAYMENT_PENDING, DesignOrderStatus.PAID):
+            raise ValidationError('Only unpaid or paid (not yet shipped) orders can be cancelled.')
+        if not (reason or '').strip():
+            raise ValidationError({'reason': 'A reason is required.'})
+        o.status = DesignOrderStatus.CANCELLED
+        o.save(update_fields=['status', 'updated_at'])
+        PaymentService.refund(design_order=o)
+        who = 'the seller' if as_tailor else 'StitchVerse admin'
+        NotificationService.notify(
+            o.customer, f'Order cancelled: {o.design.name}',
+            f'Your order for "{o.design.name}" was cancelled by {who}. Reason: {reason}. Any payment is refunded.',
+            'design_order', o.id)
+        if not as_tailor:
+            NotificationService.notify(
+                o.design.tailor, f'Order cancelled: {o.design.name}',
+                f'Admin cancelled an order for "{o.design.name}". Reason: {reason}.', 'design_order', o.id)
         return o
 
     @classmethod

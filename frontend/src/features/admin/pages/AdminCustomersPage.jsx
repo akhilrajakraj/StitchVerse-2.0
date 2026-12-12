@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { adminApi } from '../services/adminApi';
 import { useAdminList } from '../hooks';
 import AdminTable, { FilterTabs, ActionBtn } from '../components/AdminTable';
+import { Link } from 'react-router-dom';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import { dateStr } from '../../../shared/utils/format';
 import ReasonModal from '../../../shared/components/ReasonModal';
@@ -21,7 +22,7 @@ export default function AdminCustomersPage() {
     };
 
     const columns = [
-        { label: 'Customer', render: (c) => <><div className="font-bold">{c.full_name}</div><div className="text-gray-500">{c.email}</div><div className="text-gray-500">{c.phone}</div></> },
+        { label: 'Customer', render: (c) => <><Link to={`/admin/customers/${c.id}`} className="font-bold text-purple-600 hover:underline">{c.full_name}</Link><div className="text-gray-500">{c.email}</div><div className="text-gray-500">{c.phone}</div></> },
         { label: 'Location', render: (c) => [c.address.city, c.address.district].filter(Boolean).join(', ') },
         { label: 'Requests', render: (c) => c.request_count },
         { label: 'Joined', render: (c) => dateStr(c.joined_at) },

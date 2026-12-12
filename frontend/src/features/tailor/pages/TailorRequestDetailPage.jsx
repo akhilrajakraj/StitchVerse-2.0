@@ -5,6 +5,8 @@ import { apiError, API_ROOT } from '../../../shared/services/apiClient';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import { money, dateStr } from '../../../shared/utils/format';
 import ReasonModal from '../../../shared/components/ReasonModal';
+import FormModal from '../../../shared/components/FormModal';
+import { composeReason, reasonFields, SHIP_FIELDS } from '../../../shared/utils/formFields';
 import MessageModal from '../../../shared/components/MessageModal';
 import DetailTree from '../../../shared/components/DetailTree';
 import RequestTimeline from '../../../shared/components/RequestTimeline';
@@ -124,15 +126,20 @@ export default function TailorRequestDetailPage() {
                         )}
                     </>
                 )}
-                {req.status === 'accepted' && <p className="text-sm text-gray-500">Waiting for the customer to pay {money(req.quoted_price)}.</p>}
+                {req.status === 'accepted' && (
+                    <>
+                        <p className="text-sm text-gray-500 self-center">Waiting for the customer to pay {money(req.quoted_price)}.</p>
+                        <button onClick={() => setModal('remove')} className="px-6 py-3 rounded-xl font-bold text-red-600 border border-red-300 hover:bg-red-50">Remove request</button>
+                    </>
+                )}
                 {req.status === 'paid' && (
                     <>
                         <button disabled={busy} onClick={() => run(() => tailorRequestApi.advance(id, 'stitching'), 'Marked as stitching.')} className="px-6 py-3 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-700">Start stitching</button>
-                        <button disabled={busy} onClick={() => run(() => tailorRequestApi.advance(id, 'shipped'), 'Marked as shipped.')} className="px-6 py-3 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>
+                        <button disabled={busy} onClick={() => setModal('ship')} className="px-6 py-3 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>
                     </>
                 )}
                 {req.status === 'stitching' && (
-                    <button disabled={busy} onClick={() => run(() => tailorRequestApi.advance(id, 'shipped'), 'Marked as shipped.')} className="px-6 py-3 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>
+                    <button disabled={busy} onClick={() => setModal('ship')} className="px-6 py-3 rounded-xl font-bold text-white bg-purple-600 hover:bg-purple-700">Mark shipped</button>
                 )}
             </div>
 
@@ -145,6 +152,15 @@ export default function TailorRequestDetailPage() {
                     onCancel={() => setModal(null)}
                     onConfirm={(price) => run(() => tailorRequestApi.accept(id, price), 'Accepted. Waiting for payment.')}
                 />
+            )}
+            {modal === 'ship' && (
+                <FormModal title="Send shipping details" message="The customer is notified with these details." fields={SHIP_FIELDS} confirmText="Mark shipped" busy={busy}
+                    onCancel={() => setModal(null)} onConfirm={(v) => run(() => tailorRequestApi.advance(id, 'shipped', '', v), 'Marked as shipped.')} />
+            )}
+            {modal === 'remove' && (
+                <FormModal title="Remove this request?" message="The customer is notified with your reason." danger busy={busy}
+                    fields={reasonFields(['Payment was not received in time', 'Unable to source the required material', 'Unforeseen circumstances', 'Other (specify below)'], 'Reason for removal')} confirmText="Confirm removal"
+                    onCancel={() => setModal(null)} onConfirm={(v) => run(() => tailorRequestApi.cancel(id, composeReason(v.preset, v.details)), 'Request removed.')} />
             )}
             {modal === 'message' && (
                 <MessageModal requestId={id} recipientLabel="customer" onClose={() => setModal(null)} onSent={setFlash} />

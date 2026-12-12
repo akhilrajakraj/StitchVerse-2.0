@@ -46,6 +46,12 @@ export default function StitchReqDetailCard({ data }) {
                         {data.expected_date ? new Date(data.expected_date).toLocaleDateString() : 'Flexible'}
                     </p>
                 </div>
+                {data.tracking_number && (
+                    <div>
+                        <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">Shipping</p>
+                        <p className="font-bold text-gray-900 dark:text-white">{data.shipping_provider} · {data.tracking_number}</p>
+                    </div>
+                )}
                 <div>
                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">Quoted Price</p>
                     <p className="font-bold text-emerald-600 dark:text-emerald-400">

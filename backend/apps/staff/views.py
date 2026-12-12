@@ -153,3 +153,62 @@ class AdminDesignActionAPIView(APIView):
     def post(self, request, design_id):
         d = AdminDesignService.act(design_id, request.data.get('action'), request.data.get('reason', ''))
         return Response({'success': True, 'message': 'Design removed.' if not d.is_active else 'Design restored.'})
+
+
+def _sr_row(r):
+    return {'id': str(r.id), 'name': r.name, 'status': r.status, 'price': r.quoted_price,
+            'submitted_at': r.submitted_at, 'customer': getattr(r.customer, 'email', ''),
+            'tailor': getattr(r.tailor, 'email', '') if r.tailor_id else ''}
+
+
+def _order_row(o):
+    return {'id': str(o.id), 'design': o.design.name, 'quantity': o.quantity, 'status': o.status,
+            'total': o.total_amount, 'ordered_at': o.ordered_at, 'customer': o.customer.email}
+
+
+class AdminTailorDetailAPIView(APIView):
+    """Everything about one tailor in a single response (PHP: viewapp_tailors.php)."""
+    permission_classes = [IsAdminOrStaff]
+
+    def get(self, request, profile_id):
+        from django.shortcuts import get_object_or_404
+        from apps.orders.models import DesignOrder
+        from apps.reviews.models import Review
+        p = get_object_or_404(TailorProfile.objects.select_related('user', 'address'), id=profile_id)
+        u = p.user
+        requests_ = StitchRequest.objects.filter(tailor=u).select_related('customer').order_by('-submitted_at')[:100]
+        orders = DesignOrder.objects.filter(design__tailor=u).select_related('design', 'customer').order_by('-ordered_at')[:100]
+        designs = Design.objects.filter(tailor=u).order_by('-created_at')[:100]
+        reviews = Review.objects.filter(tailor=u).select_related('reviewer').order_by('-created_at')[:100]
+        return Response({
+            'success': True, 'tailor': _tailor_row(p),
+            'stitch_requests': [_sr_row(r) for r in requests_],
+            'design_orders': [_order_row(o) for o in orders],
+            'designs': [{'id': str(d.id), 'name': d.name, 'price': d.price, 'is_active': d.is_active,
+                         'created_at': d.created_at} for d in designs],
+            'reviews': [{'id': str(r.id), 'reviewer': r.reviewer.email, 'rating': r.rating, 'comment': r.comment,
+                         'type': 'design' if r.design_order_id else 'stitch', 'created_at': r.created_at} for r in reviews],
+        })
+
+
+class AdminCustomerDetailAPIView(APIView):
+    """Contact info, saved measurements and history for one customer (PHP: activecustomdetails.php)."""
+    permission_classes = [IsAdminOrStaff]
+
+    def get(self, request, user_id):
+        from django.shortcuts import get_object_or_404
+        from apps.orders.models import DesignOrder
+        u = get_object_or_404(CustomUser.objects.select_related('customer_profile', 'customer_profile__address'),
+                              id=user_id, role=UserRole.CUSTOMER)
+        prof = getattr(u, 'customer_profile', None)
+        meas = [{k: (str(v) if v is not None else None) for k, v in m.items() if k.endswith('_cm') or k.endswith('_kg') or k in ('label', 'notes')}
+                for m in u.measurements.values()]
+        return Response({
+            'success': True,
+            'customer': {'id': str(u.id), 'email': u.email, 'status': u.status, 'joined_at': u.date_joined,
+                         'full_name': prof.full_name if prof else '', 'phone': prof.phone if prof else '',
+                         'address': _addr(prof.address) if prof else {}},
+            'measurements': meas,
+            'stitch_requests': [_sr_row(r) for r in StitchRequest.objects.filter(customer=u).select_related('tailor').order_by('-submitted_at')[:100]],
+            'design_orders': [_order_row(o) for o in DesignOrder.objects.filter(customer=u).select_related('design', 'customer').order_by('-ordered_at')[:100]],
+        })

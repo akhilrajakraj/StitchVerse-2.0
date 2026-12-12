@@ -82,6 +82,8 @@ class StitchRequest(models.Model):
     reference_design = models.ForeignKey(Design, on_delete=models.SET_NULL, null=True, blank=True)
     expected_date    = models.DateField(null=True, blank=True)
     quoted_price     = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    shipping_provider = models.CharField(max_length=100, blank=True)
+    tracking_number  = models.CharField(max_length=100, blank=True)
     priority         = models.CharField(max_length=20, choices=[('standard', 'Standard'), ('expedited', 'Expedited')],
                                         default='standard')
     status           = models.CharField(max_length=30, choices=OrderStatus.choices,
@@ -147,6 +149,8 @@ class DesignOrder(models.Model):
     status       = models.CharField(max_length=20, choices=DesignOrderStatus.choices,
                                      default=DesignOrderStatus.PAYMENT_PENDING, db_index=True)
     delivery_address = models.ForeignKey(Address, on_delete=models.SET_NULL, null=True)
+    shipping_provider = models.CharField(max_length=100, blank=True)
+    tracking_number   = models.CharField(max_length=100, blank=True)
     order_date   = models.DateField()
     ordered_at   = models.DateTimeField(auto_now_add=True)
     updated_at   = models.DateTimeField(auto_now=True)

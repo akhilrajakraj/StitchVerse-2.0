@@ -123,6 +123,20 @@ class PaymentService:
                 p.escrow_status = EscrowStatus.RELEASED
             p.save()
 
+    @staticmethod
+    def refund(stitch_request=None, design_order=None):
+        """Return escrowed money to the customer when an order is cancelled after payment."""
+        qs = Payment.objects.select_for_update()
+        qs = qs.filter(stitch_request=stitch_request) if stitch_request else qs.filter(design_order=design_order)
+        for p in qs:
+            if p.status == PaymentStatus.PAID and p.escrow_status == EscrowStatus.HELD:
+                p.status = PaymentStatus.REFUNDED
+                p.escrow_status = EscrowStatus.REFUNDED
+                p.save()
+            elif p.status == PaymentStatus.PENDING:
+                p.status = PaymentStatus.FAILED
+                p.save()
+
     @classmethod
     @transaction.atomic
     def pay_for_design_order(cls, customer, design_order_id, mode, card=None):

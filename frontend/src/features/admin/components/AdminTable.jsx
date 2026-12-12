@@ -1,6 +1,19 @@
-/** Minimal table wrapper shared by admin pages. columns: [{ label, render(row) }] */
-export default function AdminTable({ columns, rows, empty = 'Nothing here yet.', rowKey = (r) => r.id }) {
+import { useState } from 'react';
+
+/** Table wrapper shared by admin pages, with a built-in search box. columns: [{ label, render(row) }] */
+export default function AdminTable({ columns, rows: allRows, empty = 'Nothing here yet.', rowKey = (r) => r.id, searchable = true }) {
+    const [q, setQ] = useState('');
+    const needle = q.trim().toLowerCase();
+    const rows = needle ? allRows.filter((r) => JSON.stringify(r).toLowerCase().includes(needle)) : allRows;
     return (
+        <>
+        {searchable && (
+            <div className="relative mb-4 max-w-md">
+                <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…"
+                    className="w-full pl-9 pr-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none" />
+            </div>
+        )}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-x-auto">
             <table className="w-full text-left text-sm">
                 <thead className="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wider">
@@ -16,6 +29,7 @@ export default function AdminTable({ columns, rows, empty = 'Nothing here yet.',
                 </tbody>
             </table>
         </div>
+        </>
     );
 }
 

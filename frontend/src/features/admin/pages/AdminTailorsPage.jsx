@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { adminApi } from '../services/adminApi';
 import { useAdminList } from '../hooks';
 import AdminTable, { FilterTabs, ActionBtn } from '../components/AdminTable';
+import { Link } from 'react-router-dom';
 import StatusBadge from '../../../shared/components/StatusBadge';
 import { dateStr } from '../../../shared/utils/format';
 import ReasonModal from '../../../shared/components/ReasonModal';
@@ -23,7 +24,7 @@ export default function AdminTailorsPage() {
     };
 
     const columns = [
-        { label: 'Tailor', render: (t) => <><div className="font-bold">{t.full_name}</div><div className="text-gray-500">{t.email}</div><div className="text-gray-500">{t.phone}</div></> },
+        { label: 'Tailor', render: (t) => <><Link to={`/admin/tailors/${t.id}`} className="font-bold text-purple-600 hover:underline">{t.full_name}</Link><div className="text-gray-500">{t.email}</div><div className="text-gray-500">{t.phone}</div></> },
         { label: 'Location', render: (t) => [t.address.city, t.address.district].filter(Boolean).join(', ') },
         { label: 'Specialisation', render: (t) => t.specialisation },
         { label: 'Qualification', render: (t) => <span className="capitalize">{t.qualification.replace(/_/g, ' ')}</span> },

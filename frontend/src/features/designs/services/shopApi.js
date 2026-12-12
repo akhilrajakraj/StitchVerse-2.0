@@ -23,6 +23,8 @@ export const shopApi = {
     confirmDelivery: (id) => data(apiClient.post(`/orders/design-orders/${id}/confirm-delivery/`)),
 
     tailorOrders: (status) => data(apiClient.get('/orders/tailor/design-orders/', { params: { status } })),
-    shipOrder: (id) => data(apiClient.post(`/orders/tailor/design-orders/${id}/ship/`)),
+    shipOrder: (id, body = {}) => data(apiClient.post(`/orders/tailor/design-orders/${id}/ship/`, body)),
+    tailorCancelOrder: (id, reason) => data(apiClient.post(`/orders/tailor/design-orders/${id}/cancel/`, { reason })),
+    adminCancelOrder: (id, reason) => data(apiClient.post(`/orders/admin/design-orders/${id}/cancel/`, { reason })),
     adminOrders: (status) => data(apiClient.get('/orders/admin/design-orders/', { params: { status } })),
 };
