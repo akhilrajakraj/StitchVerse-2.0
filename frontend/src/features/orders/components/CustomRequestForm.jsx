@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useCustomRequest } from '../hooks/useCustomRequest';
 import { useTailors } from '../hooks/useTailors'; // 🚨 IMPORT THE HR MANAGER
 
@@ -35,7 +36,8 @@ export default function CustomRequestForm() {
     const [necklineStyle, setNecklineStyle] = useState('');
 
     // 5. The Tailor State
-    const [targetTailorId, setTargetTailorId] = useState(''); 
+    const location = useLocation();
+    const [targetTailorId, setTargetTailorId] = useState(location.state?.tailorId || ''); 
     
     // 6. The Dynamic States
     const [selectedCategoryId, setSelectedCategoryId] = useState('');

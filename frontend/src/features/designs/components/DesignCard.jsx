@@ -27,7 +27,7 @@ export default function DesignCard({ design, onEdit, onDelete, onView }) {
                     <h3 className="font-bold text-gray-900 dark:text-white text-sm md:text-base line-clamp-1" title={design.name}>
                         {design.name}
                     </h3>
-                    <span className="text-blue-600 dark:text-blue-400 font-black text-sm whitespace-nowrap">
+                    <span className="text-purple-600 dark:text-purple-400 font-black text-sm whitespace-nowrap">
                         ₹{parseFloat(design.price).toLocaleString('en-IN')}
                     </span>
                 </div>
@@ -44,7 +44,7 @@ export default function DesignCard({ design, onEdit, onDelete, onView }) {
                 <div className="flex justify-between items-center pt-3 border-t border-gray-100 dark:border-gray-700/60">
                     <button 
                         onClick={() => onEdit(design)}
-                        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm font-bold cursor-pointer transition-colors flex items-center gap-1"
+                        className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 text-sm font-bold cursor-pointer transition-colors flex items-center gap-1"
                     >
                         <i className="ri-pencil-line"></i> Edit
                     </button>

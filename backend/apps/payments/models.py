@@ -49,6 +49,8 @@ class Payment(models.Model):
     escrow_status       = models.CharField(max_length=20, choices=EscrowStatus.choices,
                                             default=EscrowStatus.HELD)
     # Gateway fields — never store raw card data
+    card_holder         = models.CharField(max_length=100, blank=True)  # display only
+    card_last4          = models.CharField(max_length=4, blank=True)    # last 4 digits only
     gateway_name        = models.CharField(max_length=50, blank=True)   # Razorpay, Stripe …
     gateway_order_id    = models.CharField(max_length=100, blank=True)
     gateway_payment_id  = models.CharField(max_length=100, blank=True)

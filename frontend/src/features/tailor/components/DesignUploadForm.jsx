@@ -136,7 +136,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                         <button 
                             type="button"
                             onClick={() => setModal({ ...modal, isOpen: false })}
-                            className={`w-full text-white py-3 rounded-xl font-bold transition-all shadow-md ${modal.type === 'success' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+                            className={`w-full text-white py-3 rounded-xl font-bold transition-all shadow-md ${modal.type === 'success' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-purple-600 hover:bg-purple-700'}`}
                         >
                             Confirm
                         </button>
@@ -146,7 +146,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
 
             <div className="mb-6">
                 <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                    <i className="ri-quill-pen-line text-blue-600 dark:text-blue-400"></i> Catalog New Creation
+                    <i className="ri-quill-pen-line text-purple-600 dark:text-purple-400"></i> Catalog New Creation
                 </h2>
                 <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Publish your design patterns to showcase your craft and accept custom requests.</p>
             </div>
@@ -165,7 +165,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                             value={formData.name} 
                             onChange={handleChange}
                             autoComplete="organization-title"
-                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none"
                             placeholder="e.g., Midnight Blue Velvet Sherwani"
                         />
                     </div>
@@ -179,7 +179,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                             required 
                             value={formData.category} 
                             onChange={handleChange}
-                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none cursor-pointer"
                         >
                             <option value="">Select Specialty</option>
                             {categories.map(cat => (
@@ -201,7 +201,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                             value={formData.price} 
                             onChange={handleChange}
                             autoComplete="off"
-                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none"
                             placeholder="4500.00"
                         />
                     </div>
@@ -209,7 +209,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                     {/* --- DYNAMIC MULTI-IMAGE ATTACHMENT BOX --- */}
                     <div className="sm:col-span-2">
                         <label htmlFor="design-gallery-input" className="block mb-2 text-sm font-bold text-gray-700 dark:text-gray-300">Apparel Gallery Images</label>
-                        <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-blue-500 transition-colors relative cursor-pointer">
+                        <div className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center hover:border-purple-500 transition-colors relative cursor-pointer">
                             <input 
                                 type="file" 
                                 id="design-gallery-input"
@@ -254,7 +254,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
                             value={formData.description} 
                             onChange={handleChange}
                             autoComplete="off"
-                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                            className="w-full p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none"
                             placeholder="Describe fabrics, stitch types, estimated tailoring timelines, and custom alterations patterns allowed..."
                         ></textarea>
                     </div>
@@ -262,7 +262,7 @@ export default function DesignUploadForm({ onUploadSuccess }) {
 
                 <button 
                     type="submit" disabled={isLoading}
-                    className="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 disabled:bg-blue-400 transition-all shadow-lg flex justify-center items-center cursor-pointer"
+                    className="w-full bg-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-purple-700 disabled:bg-purple-400 transition-all shadow-lg flex justify-center items-center cursor-pointer"
                 >
                     {isLoading ? (
                         <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-white"></div>

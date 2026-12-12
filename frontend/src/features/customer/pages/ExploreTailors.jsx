@@ -53,7 +53,7 @@ export default function ExploreTailors() {
                         <TailorProfileCard 
                             key={artisan.id}
                             tailor={artisan}
-                            onSelect={(id) => navigate(`/customer/tailor/portfolio/${id}`)}
+                            onSelect={() => navigate(`/customer/tailors/${artisan.user.id}`)}
                         />
                     ))}
                 </div>

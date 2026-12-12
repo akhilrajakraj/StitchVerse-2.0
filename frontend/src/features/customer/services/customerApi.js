@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_V1 } from '../../../shared/services/apiClient';
 
-const BASE_URL = 'http://localhost:8000/api/v1';
+const BASE_URL = API_V1;
 
 export const customerApi = {
 
@@ -30,7 +31,7 @@ export const customerApi = {
             }
         };
 
-        const response = await axios.get('http://localhost:8000/api/v1/accounts/profile/', config);
+        const response = await axios.get(`${API_V1}/accounts/profile/`, config);
         return response.data;
     },
 
@@ -42,7 +43,7 @@ export const customerApi = {
                 'Content-Type':'application/json',
             }
         };
-        const response = await axios.put('http://localhost:8000/api/v1/accounts/profile/', profileData, config);
+        const response = await axios.put(`${API_V1}/accounts/profile/`, profileData, config);
         return response.data
     },
 
@@ -53,7 +54,7 @@ export const customerApi = {
                 'Authorization':`Bearer ${token}`,
             }
         };
-        const response = await axios.get('http://localhost:8000/api/v1/accounts/measurements/view/', config);
+        const response = await axios.get(`${API_V1}/accounts/measurements/view/`, config);
         return response.data;
     },
 
@@ -65,7 +66,7 @@ export const customerApi = {
                 'Content-Type':'application/json',
             }
         };
-        const response = await axios.put(`http://localhost:8000/api/v1/accounts/measurements/update/${measurementId}/`, updatedFormData, config);
+        const response = await axios.put(`${API_V1}/accounts/measurements/update/${measurementId}/`, updatedFormData, config);
         return response.data;
     },
 

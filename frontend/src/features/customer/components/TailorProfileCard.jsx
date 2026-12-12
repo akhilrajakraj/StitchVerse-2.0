@@ -30,23 +30,23 @@ export default function TailorProfileCard({ tailor, onSelect }) {
                 {/* --- HEADER: AVATAR & INFO IDENTITY --- */}
                 <div className="flex items-center gap-4 mb-5">
                     {/* Circle monogram placeholder frame using StitchVerse tailor blue accent grids */}
-                    <div className="w-14 h-14 min-w-[56px] bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 rounded-full flex items-center justify-center font-bold text-lg tracking-wider transition-transform duration-300 group-hover:scale-105">
+                    <div className="w-14 h-14 min-w-[56px] bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400 rounded-full flex items-center justify-center font-bold text-lg tracking-wider transition-transform duration-300 group-hover:scale-105">
                         {initials}
                     </div>
                     
                     <div className="pr-12">
-                        <h3 className="text-md font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
+                        <h3 className="text-md font-bold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors line-clamp-1">
                             {name}
                         </h3>
                         <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-0.5">
-                            <i className="ri-map-pin-line text-blue-500"></i> {city}, {district}
+                            <i className="ri-map-pin-line text-purple-500"></i> {city}, {district}
                         </p>
                     </div>
                 </div>
 
                 {/* --- SPECIALTY & METRICS --- */}
                 <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="text-[10px] font-extrabold tracking-widest uppercase bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400 px-2.5 py-1 rounded-md">
+                    <span className="text-[10px] font-extrabold tracking-widest uppercase bg-purple-50 text-purple-600 dark:bg-purple-500/10 dark:text-purple-400 px-2.5 py-1 rounded-md">
                         🧵 {specialty}
                     </span>
                     <span className="text-[10px] font-extrabold tracking-widest uppercase bg-gray-50 text-gray-600 dark:bg-gray-700 dark:text-gray-400 px-2.5 py-1 rounded-md">
@@ -64,7 +64,7 @@ export default function TailorProfileCard({ tailor, onSelect }) {
             <button
                 type="button"
                 onClick={() => onSelect(tailor.id)}
-                className="w-full bg-gray-50 text-gray-700 border border-gray-200 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-700 py-3 rounded-xl font-bold text-sm hover:bg-blue-600 hover:text-white hover:border-blue-600 dark:hover:bg-blue-600 dark:hover:text-white transition-all duration-200 flex justify-center items-center gap-2 cursor-pointer group-hover:-translate-y-0.5 shadow-sm"
+                className="w-full bg-gray-50 text-gray-700 border border-gray-200 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-700 py-3 rounded-xl font-bold text-sm hover:bg-purple-600 hover:text-white hover:border-purple-600 dark:hover:bg-purple-600 dark:hover:text-white transition-all duration-200 flex justify-center items-center gap-2 cursor-pointer group-hover:-translate-y-0.5 shadow-sm"
             >
                 <i className="ri-store-2-line"></i> Visit Studio Workshop
             </button>

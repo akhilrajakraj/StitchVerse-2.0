@@ -5,6 +5,7 @@ from .views import(
     RegisterTailorAPIView,
     TailorProfileAPIView,
     TailorListAPIView,
+    TailorPublicDetailAPIView,
 )
 
 urlpatterns = [
@@ -25,5 +26,11 @@ urlpatterns = [
         'list/',
         TailorListAPIView.as_view(),
         name='tailor_list',
-    )
+    ),
+
+    path(
+        'detail/<uuid:user_id>/',
+        TailorPublicDetailAPIView.as_view(),
+        name='tailor_public_detail',
+    ),
 ]

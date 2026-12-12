@@ -13,7 +13,10 @@ from apps.designs.models import Design
 
 class OrderStatus(models.TextChoices):
     PENDING             = 'pending',             'Pending'
-    ACCEPTED            = 'accepted',            'Accepted'
+    ACCEPTED            = 'accepted',            'Accepted (Payment Pending)'
+    REJECTED            = 'rejected',            'Rejected'
+    PAID                = 'paid',                'Paid'
+    SHIPPED             = 'shipped',             'Shipped'
     STITCHING           = 'stitching',           'Stitching'
     QUALITY_CHECK       = 'quality_check',       'Quality Check'
     READY_FOR_DELIVERY  = 'ready_for_delivery',  'Ready for Delivery'
@@ -79,6 +82,8 @@ class StitchRequest(models.Model):
     reference_design = models.ForeignKey(Design, on_delete=models.SET_NULL, null=True, blank=True)
     expected_date    = models.DateField(null=True, blank=True)
     quoted_price     = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    priority         = models.CharField(max_length=20, choices=[('standard', 'Standard'), ('expedited', 'Expedited')],
+                                        default='standard')
     status           = models.CharField(max_length=30, choices=OrderStatus.choices,
                                         default=OrderStatus.PENDING, db_index=True)
     submitted_at     = models.DateTimeField(auto_now_add=True)
@@ -152,3 +157,33 @@ class DesignOrder(models.Model):
 
     def __str__(self):
         return f'DesignOrder #{self.id} – {self.status}'
+
+
+# ──────────────────────────────────────────────
+# CART & WISHLIST — ready-made design shopping (orders app)
+# ──────────────────────────────────────────────
+
+class CartItem(models.Model):
+    """Replaces legacy `cart` table."""
+    id        = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    customer  = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='cart_items')
+    design    = models.ForeignKey(Design, on_delete=models.CASCADE, related_name='cart_items')
+    quantity  = models.PositiveSmallIntegerField(default=1)
+    added_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'cart_items'
+        unique_together = ('customer', 'design')
+        ordering = ['-added_at']
+
+
+class WishlistItem(models.Model):
+    id        = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    customer  = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='wishlist_items')
+    design    = models.ForeignKey(Design, on_delete=models.CASCADE, related_name='wishlist_items')
+    added_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'wishlist_items'
+        unique_together = ('customer', 'design')
+        ordering = ['-added_at']

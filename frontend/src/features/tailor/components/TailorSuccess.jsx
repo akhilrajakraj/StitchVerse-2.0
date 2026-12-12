@@ -48,7 +48,7 @@ export default function TailorSuccess() {
   }, []); // Keep this array empty!
 
   return (
-    <section className="py-20 bg-gradient-to-br from-indigo-50 via-blue-50 to-white">
+    <section className="py-20 bg-gradient-to-br from-purple-50 via-purple-50 to-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
@@ -71,14 +71,14 @@ export default function TailorSuccess() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent" />
                 <div className="absolute top-6 left-6">
-                  <span className="inline-block bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium">
+                  <span className="inline-block bg-purple-600 text-white px-4 py-2 rounded-full text-sm font-medium">
                     {successStories[currentSlide].category}
                   </span>
                 </div>
               </div>
               
               <div className="p-8 md:p-12 flex flex-col justify-center">
-                <div className="text-blue-200 mb-4">
+                <div className="text-purple-200 mb-4">
                   <div className="w-12 h-12 flex items-center justify-center">
                     <i className="ri-double-quotes-l text-4xl"></i>
                   </div>
@@ -93,10 +93,10 @@ export default function TailorSuccess() {
                 </p>
 
                 <div className="flex items-center">
-                  <div className="w-8 h-8 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full mr-3">
+                  <div className="w-8 h-8 flex items-center justify-center bg-purple-100 text-purple-600 rounded-full mr-3">
                     <i className="ri-trophy-fill"></i>
                   </div>
-                  <span className="text-blue-600 font-semibold">
+                  <span className="text-purple-600 font-semibold">
                     {successStories[currentSlide].achievement}
                   </span>
                 </div>
@@ -109,7 +109,7 @@ export default function TailorSuccess() {
               <button
                 key={index}
                 className={`w-3 h-3 rounded-full transition-colors duration-300 cursor-pointer ${
-                  index === currentSlide ? 'bg-blue-600' : 'bg-gray-300'
+                  index === currentSlide ? 'bg-purple-600' : 'bg-gray-300'
                 }`}
                 onClick={() => setCurrentSlide(index)}
               />
@@ -120,15 +120,15 @@ export default function TailorSuccess() {
         <div className="text-center mt-16">
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">15,000+</div>
+              <div className="text-4xl font-bold text-purple-600 mb-2">15,000+</div>
               <div className="text-gray-600">Active Tailors</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">$2.5M+</div>
+              <div className="text-4xl font-bold text-purple-600 mb-2">$2.5M+</div>
               <div className="text-gray-600">Monthly Earnings</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold text-blue-600 mb-2">95%</div>
+              <div className="text-4xl font-bold text-purple-600 mb-2">95%</div>
               <div className="text-gray-600">Satisfaction Rate</div>
             </div>
           </div>

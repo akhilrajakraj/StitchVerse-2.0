@@ -57,7 +57,7 @@ export default function TailorFeatures() {
           {features.map((feature, index) => (
             <div 
               key={index}
-              className="bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-xl hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer"
+              className="bg-gradient-to-br from-purple-50 to-purple-50 p-8 rounded-xl hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group cursor-pointer"
             >
               <div className="relative mb-6">
                 <img
@@ -65,7 +65,7 @@ export default function TailorFeatures() {
                   alt={feature.title}
                   className="w-full h-40 object-cover rounded-lg mb-4"
                 />
-                <div className="absolute -bottom-2 -right-2 w-12 h-12 flex items-center justify-center bg-blue-600 text-white rounded-full group-hover:bg-blue-700 transition-colors duration-300">
+                <div className="absolute -bottom-2 -right-2 w-12 h-12 flex items-center justify-center bg-purple-600 text-white rounded-full group-hover:bg-purple-700 transition-colors duration-300">
                   <i className={`${feature.icon} text-xl`}></i>
                 </div>
               </div>
@@ -84,7 +84,7 @@ export default function TailorFeatures() {
         <div className="text-center mt-16">
           <Link 
             to="/tailor/register"
-            className="bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors duration-300 whitespace-nowrap cursor-pointer"
+            className="bg-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-purple-700 transition-colors duration-300 whitespace-nowrap cursor-pointer"
           >
             Start Your Journey Today
           </Link>

@@ -68,10 +68,10 @@ export default function Footer() {
           <div>
             <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Company</h4>
             <ul className="space-y-4">
-              {['About Us', 'Contact', 'Privacy Policy', 'Terms of Service'].map((item, index) => (
+              {[['About Us', '/about'], ['Contact', '/contact'], ['Privacy Policy', '/privacy'], ['Terms of Service', '/terms']].map(([item, path], index) => (
                 <li key={index}>
                   <Link 
-                    to="#" 
+                    to={path} 
                     className="text-gray-600 dark:text-gray-400 hover:text-pink-600 dark:hover:text-pink-500 transition-all duration-300 inline-flex items-center group cursor-pointer"
                   >
                     <span className="transform group-hover:translate-x-2 transition-transform">{item}</span>

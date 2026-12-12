@@ -5,6 +5,8 @@ from .views import(
     DesignCategoryListAPIView,
     TailorDesignListAPIView,
     TailorDesignDetailAPIView,
+    BrowseDesignsAPIView,
+    BrowseDesignDetailAPIView,
 )
 
 urlpatterns = [
@@ -28,6 +30,9 @@ urlpatterns = [
         name='my_portfolio',
     ),
     
+    path('browse/', BrowseDesignsAPIView.as_view(), name='browse_designs'),
+    path('browse/<uuid:design_id>/', BrowseDesignDetailAPIView.as_view(), name='browse_design_detail'),
+
     path(
         '<uuid:design_id>/',
         TailorDesignDetailAPIView.as_view(),

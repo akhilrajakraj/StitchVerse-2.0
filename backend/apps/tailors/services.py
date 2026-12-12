@@ -37,7 +37,7 @@ class TailorRegService:
         
         address = Address.objects.create(
             line1=address_data.get('line1'),
-            line2=address_data.get('line2'),
+            line2=address_data.get('line2', ''),
             city=address_data.get('city'),
             district=address_data.get('district'),
             state=address_data.get('state','Kerala'),
@@ -63,6 +63,16 @@ class TailorRegService:
             bio=bio,
         )
         
+        from apps.notifications.services import NotificationService
+        NotificationService.notify(
+            user, 'Application received',
+            f'Hi {full_name}, thanks for joining StitchVerse as a tailor. Our team will review your '
+            'application and you will get an email once it is approved.',
+            'tailor', tailor_profile.id)
+        for admin in CustomUser.objects.filter(role=UserRole.ADMIN, is_active=True):
+            NotificationService.notify(
+                admin, 'New tailor application', f'{full_name} ({email}) is waiting for approval.',
+                'tailor', tailor_profile.id)
         return tailor_profile
         
     

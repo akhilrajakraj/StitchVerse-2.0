@@ -188,3 +188,44 @@ class CreateDesignSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Description should not be short.")
         return value
 
+
+
+class BrowseDesignSerializer(serializers.ModelSerializer):
+    """Customer-facing design card/detail. Context may carry `wishlist_ids` and `cart_ids`."""
+    category = DesignCategorySerializer(read_only=True)
+    images = DesignImageSerializer(read_only=True, many=True)
+    tailor_id = serializers.UUIDField(source='tailor.id', read_only=True)
+    tailor_name = serializers.SerializerMethodField()
+    tailor_rating = serializers.SerializerMethodField()
+    tailor_city = serializers.SerializerMethodField()
+    in_wishlist = serializers.SerializerMethodField()
+    in_cart = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Design
+        fields = [
+            'id', 'name', 'description', 'price', 'category', 'images',
+            'tailor_id', 'tailor_name', 'tailor_rating', 'tailor_city',
+            'in_wishlist', 'in_cart', 'created_at',
+        ]
+
+    def _profile(self, obj):
+        return getattr(obj.tailor, 'tailor_profile', None)
+
+    def get_tailor_name(self, obj):
+        p = self._profile(obj)
+        return p.full_name if p else obj.tailor.email
+
+    def get_tailor_rating(self, obj):
+        p = self._profile(obj)
+        return p.average_rating if p else 0
+
+    def get_tailor_city(self, obj):
+        p = self._profile(obj)
+        return p.address.city if p and p.address else ''
+
+    def get_in_wishlist(self, obj):
+        return obj.id in self.context.get('wishlist_ids', ())
+
+    def get_in_cart(self, obj):
+        return obj.id in self.context.get('cart_ids', ())

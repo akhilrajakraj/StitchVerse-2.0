@@ -1,3 +1,4 @@
+import { useAvailability } from '../hooks/useAvailability';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 // 1. Import your local background image!
@@ -37,8 +38,13 @@ export default function RegisterPage() {
     const isPasswordValid = Object.values(pwCriteria).every(Boolean);
 
     // --- FORM SUBMISSION (THE BRIDGE TO DJANGO) ---
+    const { emailTaken, phoneTaken, checkEmail, checkPhone, anyTaken } = useAvailability();
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (anyTaken) {
+            return setModal({ isOpen: true, title: 'Error', message: 'That email or phone number is already registered.', type: 'error' });
+        }
 
         // 1. Basic Frontend Checks
         if (!formData.terms) {
@@ -150,10 +156,11 @@ export default function RegisterPage() {
                         <div>
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Email Address (Gmail Only)</label>
                             <input 
-                                type="email" name="email" required value={formData.email} onChange={handleChange}
+                                type="email" name="email" required value={formData.email} onChange={handleChange} onBlur={(e) => checkEmail(e.target.value)}
                                 className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
                                 placeholder="you@gmail.com"
                             />
+                            {emailTaken && <p className="mt-1 text-xs text-red-500">This email is already registered.</p>}
                         </div>
 
                         {/* Full Address */}
@@ -194,10 +201,11 @@ export default function RegisterPage() {
                         <div>
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">10-Digit Phone Number</label>
                             <input 
-                                type="tel" name="phone" required maxLength="10" value={formData.phone} onChange={handleChange}
+                                type="tel" name="phone" required maxLength="10" value={formData.phone} onChange={handleChange} onBlur={(e) => checkPhone(e.target.value)}
                                 className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
                                 placeholder="9876543210"
                             />
+                            {phoneTaken && <p className="mt-1 text-xs text-red-500">This phone number is already registered.</p>}
                         </div>
 
                         {/* Pincode */}

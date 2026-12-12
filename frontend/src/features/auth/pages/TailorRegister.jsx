@@ -1,8 +1,10 @@
+import { useAvailability } from '../hooks/useAvailability';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 // Import your local background image!
 import bgImage from '../../../assets/images/backgroundindex.jpg';
+import { API_V1 } from '../../../shared/services/apiClient';
 
 export default function TailorRegisterPage() {
     const navigate = useNavigate();
@@ -38,8 +40,13 @@ export default function TailorRegisterPage() {
     const isPasswordValid = Object.values(pwCriteria).every(Boolean);
 
     // --- FORM SUBMISSION (THE BRIDGE TO DJANGO) ---
+    const { emailTaken, phoneTaken, checkEmail, checkPhone, anyTaken } = useAvailability();
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (anyTaken) {
+            return setModal({ isOpen: true, title: 'Error', message: 'That email or phone number is already registered.', type: 'error' });
+        }
 
         // 1. Basic Frontend Checks
         if (!formData.terms) {
@@ -75,7 +82,7 @@ export default function TailorRegisterPage() {
 
         // 3. Send to Backend
         try {
-            const response = await fetch('http://localhost:8000/api/v1/tailors/register/', {
+            const response = await fetch(`${API_V1}/tailors/register/`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -109,7 +116,7 @@ export default function TailorRegisterPage() {
             style={{ backgroundImage: `url(${bgImage})` }}
         >
             {/* Dark Mode Overlay */}
-            <div className="absolute inset-0 bg-blue-900/40 dark:bg-black/70 transition-colors duration-300" />
+            <div className="absolute inset-0 bg-purple-900/40 dark:bg-black/70 transition-colors duration-300" />
 
             {/* --- BEAUTIFUL POP-UP MODAL --- */}
             {modal.isOpen && (
@@ -125,7 +132,7 @@ export default function TailorRegisterPage() {
                         <p className="text-gray-600 dark:text-gray-300 mb-8">{modal.message}</p>
                         <button 
                             onClick={() => setModal({ ...modal, isOpen: false })}
-                            className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg"
+                            className="w-full bg-purple-600 text-white py-3 rounded-xl font-bold hover:bg-purple-700 transition-colors shadow-lg"
                         >
                             Got it
                         </button>
@@ -149,7 +156,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Full Name / Business Name</label>
                             <input 
                                 type="text" name="tname" required value={formData.tname} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="Your Business Name"
                             />
                         </div>
@@ -158,10 +165,11 @@ export default function TailorRegisterPage() {
                         <div>
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Business Email (Gmail Only)</label>
                             <input 
-                                type="email" name="email" required value={formData.email} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                type="email" name="email" required value={formData.email} onChange={handleChange} onBlur={(e) => checkEmail(e.target.value)}
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="contact@gmail.com"
                             />
+                            {emailTaken && <p className="mt-1 text-xs text-red-500">This email is already registered.</p>}
                         </div>
 
                         {/* Address */}
@@ -169,7 +177,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Full Address</label>
                             <textarea 
                                 name="address" required rows="2" value={formData.address} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="Shop No, Street, Landmark"
                             ></textarea>
                         </div>
@@ -179,7 +187,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">City / Town</label>
                             <input 
                                 type="text" name="city" required value={formData.city} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="e.g., Mavelikara"
                             />
                         </div>
@@ -189,7 +197,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">District</label>
                             <select 
                                 name="distri" required value={formData.distri} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             >
                                 <option value="">Select District</option>
                                 {['Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam', 'Idukki', 'Ernakulam', 'Thrissur', 'Palakkad', 'Malappuram', 'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod'].map(d => (
@@ -203,7 +211,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">6-Digit Pincode</label>
                             <input 
                                 type="text" name="pinc" required maxLength="6" value={formData.pinc} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="690101"
                             />
                         </div>
@@ -212,10 +220,11 @@ export default function TailorRegisterPage() {
                         <div>
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">10-Digit Phone Number</label>
                             <input 
-                                type="tel" name="phone" required maxLength="10" value={formData.phone} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                type="tel" name="phone" required maxLength="10" value={formData.phone} onChange={handleChange} onBlur={(e) => checkPhone(e.target.value)}
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 placeholder="9876543210"
                             />
+                            {phoneTaken && <p className="mt-1 text-xs text-red-500">This phone number is already registered.</p>}
                         </div>
 
                         {/* Speciality */}
@@ -223,7 +232,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Speciality</label>
                             <select 
                                 name="spect" required value={formData.spect} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             >
                                 <option value="">Select Speciality</option>
                                 {['All', 'Traditional', 'Formal', 'Casuals', 'Uniform', 'Bride & Groom wear'].map(s => (
@@ -237,7 +246,7 @@ export default function TailorRegisterPage() {
                             <label className="block mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Qualification / Experience</label>
                             <select 
                                 name="quali" required value={formData.quali} onChange={handleChange}
-                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                className="w-full p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                             >
                                 <option value="">-- Select Qualification --</option>
                                 <option value="diploma">Diploma in Fashion</option>
@@ -256,9 +265,9 @@ export default function TailorRegisterPage() {
                             <div className="relative">
                                 <input 
                                     type={showPassword ? 'text' : 'password'} name="password" required value={formData.password} onChange={handleChange}
-                                    className="w-full p-4 pr-12 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                                    className="w-full p-4 pr-12 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all"
                                 />
-                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-4 text-gray-400 hover:text-blue-500">
+                                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-4 text-gray-400 hover:text-purple-500">
                                     <i className={`ri-eye-${showPassword ? 'line' : 'off-line'} text-xl`}></i>
                                 </button>
                             </div>
@@ -290,9 +299,9 @@ export default function TailorRegisterPage() {
                             <div className="relative">
                                 <input 
                                     type={showConfirmPassword ? 'text' : 'password'} name="confirm_password" required value={formData.confirm_password} onChange={handleChange}
-                                    className={`w-full p-4 pr-12 bg-gray-50 dark:bg-gray-800 border rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all ${formData.confirm_password && formData.password !== formData.confirm_password ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'}`}
+                                    className={`w-full p-4 pr-12 bg-gray-50 dark:bg-gray-800 border rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 outline-none transition-all ${formData.confirm_password && formData.password !== formData.confirm_password ? 'border-red-500' : 'border-gray-200 dark:border-gray-700'}`}
                                 />
-                                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-4 top-4 text-gray-400 hover:text-blue-500">
+                                <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-4 top-4 text-gray-400 hover:text-purple-500">
                                     <i className={`ri-eye-${showConfirmPassword ? 'line' : 'off-line'} text-xl`}></i>
                                 </button>
                             </div>
@@ -307,12 +316,12 @@ export default function TailorRegisterPage() {
                         <div className="flex items-center h-5">
                             <input 
                                 type="checkbox" name="terms" required checked={formData.terms} onChange={handleChange}
-                                className="w-5 h-5 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 cursor-pointer" 
+                                className="w-5 h-5 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-purple-300 cursor-pointer" 
                             />
                         </div>
                         <div className="ml-3 text-sm">
                             <label className="font-medium text-gray-600 dark:text-gray-400">
-                                I accept the <Link to="/terms" className="text-blue-600 dark:text-blue-400 hover:underline">Terms and Conditions</Link>
+                                I accept the <Link to="/terms" className="text-purple-600 dark:text-purple-400 hover:underline">Terms and Conditions</Link>
                             </label>
                         </div>
                     </div>
@@ -320,14 +329,14 @@ export default function TailorRegisterPage() {
                     {/* Notice the color change! We use blue for Tailor specific branding */}
                     <button 
                         type="submit" 
-                        className="w-full mt-8 bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-all shadow-lg hover:shadow-blue-500/30 transform hover:-translate-y-1"
+                        className="w-full mt-8 bg-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-purple-700 transition-all shadow-lg hover:shadow-purple-500/30 transform hover:-translate-y-1"
                     >
                         Submit Application
                     </button> 
 
                     <div className="text-center mt-8 text-gray-600 dark:text-gray-400"> 
                         Already have an account? {' '}
-                        <Link to="/login" className="font-bold text-blue-600 dark:text-blue-400 hover:underline">Login Now</Link> 
+                        <Link to="/login" className="font-bold text-purple-600 dark:text-purple-400 hover:underline">Login Now</Link> 
                     </div> 
                 </form> 
             </div> 

@@ -83,3 +83,18 @@ class Dispute(models.Model):
 
     class Meta:
         db_table = 'disputes'
+
+
+class ContactMessage(models.Model):
+    """Public 'Contact us' form submissions (replaces legacy contact_action.php, which only emailed)."""
+    id         = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name       = models.CharField(max_length=100)
+    email      = models.EmailField()
+    subject    = models.CharField(max_length=150)
+    message    = models.TextField(max_length=3000)
+    is_handled = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'contact_messages'
+        ordering = ['-created_at']

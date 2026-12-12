@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../../context/ThemeContext';
+import NotificationBell from '../../reviews/components/NotificationBell';
 import { useAuth } from '../../../context/AuthContext';
 
 
@@ -21,22 +22,34 @@ export default function CustomerHeader() {
         <div className="flex items-center justify-between">
 
           {/* LOGO - Notice the Blue color for Tailors! */}
-          <Link to="/customer/dashboard" className="text-2xl font-bold text-blue-600 dark:text-blue-400" style={{fontFamily: 'Pacifico, cursive'}}>
+          <Link to="/customer/dashboard" className="text-2xl font-bold text-purple-600 dark:text-purple-400" style={{fontFamily: 'Pacifico, cursive'}}>
             StitchVerse <span className="text-sm font-sans text-gray-500 dark:text-gray-400 ml-2">for Customer</span>
           </Link>
 
           {/* CUSTOMER SPECIFIC NAVIGATION */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/customer/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+          <nav className="hidden md:flex items-center space-x-6">
+            <Link to="/customer/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               Dashboard
             </Link>
-            <Link to="/customer/measurements" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+            <Link to="/customer/measurements" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               My Measurements
             </Link>
-            <Link to="/customer/stitch-request-details" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+            <Link to="/customer/stitch-request-details" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               Stitch Request Details
             </Link>
-            <Link to="/customer/profile" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+            <Link to="/customer/designs" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              Designs
+            </Link>
+            <Link to="/customer/design-orders" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              My Orders
+            </Link>
+            <Link to="/customer/wishlist" title="Wishlist" className="text-gray-700 dark:text-gray-300 hover:text-red-500 transition-colors">
+              <i className="ri-heart-line text-xl"></i>
+            </Link>
+            <Link to="/customer/cart" title="Cart" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 transition-colors">
+              <i className="ri-shopping-cart-2-line text-xl"></i>
+            </Link>
+            <Link to="/customer/profile" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               My Profile
             </Link>
           </nav>
@@ -52,11 +65,7 @@ export default function CustomerHeader() {
               <i className={`ri-${theme === 'light' ? 'moon' : 'sun'}-fill text-xl`}></i>
             </button>
 
-            {/* Notifications */}
-            <button className="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer relative">
-              <i className="ri-notification-3-line text-xl"></i>
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-gray-900"></span>
-            </button>
+            <NotificationBell />
 
             {/* Logout Button */}
             <button 

@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_V1 } from '../../../shared/services/apiClient';
 
-const BASE_URL = 'http://localhost:8000/api/v1';
+const BASE_URL = API_V1;
 
 export const tailorApi = {
     /**

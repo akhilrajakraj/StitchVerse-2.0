@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../../../context/AuthContext';
+import { API_V1 } from '../../../shared/services/apiClient';
 
 export default function CustomerDashboardPage() {
     // Grab the user information from context state
@@ -29,7 +30,7 @@ export default function CustomerDashboardPage() {
 
                 // Fetch data simultaneously from your Django backend
                 // (Note: Replace these URLs with your exact endpoints when you build your order/measurement views!)
-                const profileResponse = await axios.get('http://localhost:8000/api/v1/accounts/profile/', apiConfig);
+                const profileResponse = await axios.get(`${API_V1}/accounts/profile/`, apiConfig);
                 
                 const responseBody = profileResponse.data;
                 
@@ -55,7 +56,7 @@ export default function CustomerDashboardPage() {
     const getStatusBadge = (status) => {
         switch(status) {
             case 'Delivered': return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400';
-            case 'In Progress': return 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400';
+            case 'In Progress': return 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400';
             case 'Fitting Scheduled': return 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400';
             default: return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400';
         }
@@ -98,7 +99,7 @@ export default function CustomerDashboardPage() {
                 </Link>
 
                 <Link to="/customer/explore-tailors" className="group bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm hover:shadow-xl dark:shadow-none border border-gray-100 dark:border-gray-700 transition-all duration-300 transform hover:-translate-y-1 cursor-pointer">
-                    <div className="w-14 h-14 bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                    <div className="w-14 h-14 bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                         <i className="ri-search-eye-line text-3xl"></i>
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Find a Tailor</h3>

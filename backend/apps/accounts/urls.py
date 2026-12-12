@@ -11,6 +11,8 @@ from .views import(
     CustomerProfileAPIView,
     ViewCustomerMeasurementsAPIView,
     UpdateMeasurementAPIView,
+    CheckAvailabilityAPIView, ForgotPasswordAPIView,
+    ResetPasswordAPIView,
 )
 
 urlpatterns = [
@@ -55,5 +57,9 @@ urlpatterns = [
         'measurements/update/<uuid:measurement_id>/',
         UpdateMeasurementAPIView.as_view(),
         name='update_measurement',
-    )
+    ),
+
+    path('availability/', CheckAvailabilityAPIView.as_view(), name='availability'),
+    path('forgot-password/', ForgotPasswordAPIView.as_view(), name='forgot_password'),
+    path('reset-password/', ResetPasswordAPIView.as_view(), name='reset_password'),
 ]

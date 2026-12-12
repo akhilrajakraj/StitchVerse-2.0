@@ -256,3 +256,61 @@ class UpdateMeasurementAPIView(APIView):
         
         
     
+
+
+# ──────────────────────────────────────────────
+# PASSWORD RESET
+# ──────────────────────────────────────────────
+from rest_framework.permissions import AllowAny
+from rest_framework.throttling import AnonRateThrottle
+
+from .services import PasswordResetService
+
+
+class PasswordResetThrottle(AnonRateThrottle):
+    scope = 'password_reset'
+
+
+class ForgotPasswordAPIView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [PasswordResetThrottle]
+
+    def post(self, request):
+        PasswordResetService.request_reset(request.data.get('email'))
+        return Response({'success': True,
+                         'message': 'If that email is registered, a reset link has been sent.'})
+
+
+class ResetPasswordAPIView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [PasswordResetThrottle]
+
+    def post(self, request):
+        PasswordResetService.reset(request.data.get('email'), request.data.get('token'),
+                                   request.data.get('password'))
+        return Response({'success': True, 'message': 'Password updated. You can log in now.'})
+
+
+class AvailabilityThrottle(AnonRateThrottle):
+    scope = 'availability'
+
+
+class CheckAvailabilityAPIView(APIView):
+    """Live "already registered?" check for the sign-up forms (PHP: check_email / check_phone)."""
+    permission_classes = [AllowAny]
+    throttle_classes = [AvailabilityThrottle]
+
+    def get(self, request):
+        from .models import CustomUser, CustomerProfile
+        from apps.tailors.models import TailorProfile
+        email = (request.query_params.get('email') or '').strip().lower()
+        phone = (request.query_params.get('phone') or '').strip()
+        result = {}
+        if email:
+            result['email_taken'] = CustomUser.objects.filter(email__iexact=email).exists()
+        if phone:
+            result['phone_taken'] = (CustomerProfile.objects.filter(phone=phone).exists()
+                                     or TailorProfile.objects.filter(phone=phone).exists())
+        return Response({'success': True, **result})

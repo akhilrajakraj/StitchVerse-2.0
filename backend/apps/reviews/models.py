@@ -40,6 +40,10 @@ class Review(models.Model):
         constraints = [
             models.CheckConstraint(check=models.Q(rating__gte=1, rating__lte=5),
                                     name='rating_1_to_5'),
+            models.UniqueConstraint(fields=['stitch_request'], condition=models.Q(stitch_request__isnull=False),
+                                    name='one_review_per_stitch_request'),
+            models.UniqueConstraint(fields=['design_order'], condition=models.Q(design_order__isnull=False),
+                                    name='one_review_per_design_order'),
         ]
 
     def __str__(self):

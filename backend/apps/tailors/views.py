@@ -160,3 +160,17 @@ class TailorListAPIView(APIView):
             },
             status=status.HTTP_200_OK
         )
+
+
+class TailorPublicDetailAPIView(APIView):
+    """Profile of one approved tailor (by user id) for the customer-facing portfolio page."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+        from .models import TailorProfile, TailorApprovalStatus
+        profile = TailorProfile.objects.select_related('user', 'address').filter(
+            user_id=user_id, approval_status=TailorApprovalStatus.APPROVED).first()
+        if not profile:
+            return Response({'success': False, 'message': 'Tailor not found.'},
+                            status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True, 'data': TailorListSerializer(profile).data})

@@ -1,13 +1,14 @@
 import { useParams, Link } from 'react-router-dom';
 import { useStitchReqDetail } from '../hooks/useStitchReqDetail';
 import StitchReqDetailCard from '../components/StitchReqDetailCard';
+import RequestActions from '../components/RequestActions';
 
 export default function CustomerStitchReqDetails() {
     // Grab the ID right out of the web browser's URL bar!
     const { id } = useParams(); 
     
     // Hand that ID to our Manager (Hook)
-    const { requestData, isLoading, error } = useStitchReqDetail(id);
+    const { requestData, isLoading, error, reload } = useStitchReqDetail(id);
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 md:py-12">
@@ -26,7 +27,10 @@ export default function CustomerStitchReqDetails() {
                 
                 {/* Plop the furniture down, handing it the data! */}
                 {!isLoading && !error && requestData && (
-                    <StitchReqDetailCard data={requestData} />
+                    <>
+                        <StitchReqDetailCard data={requestData} />
+                        <RequestActions data={requestData} onChanged={reload} />
+                    </>
                 )}
 
             </div>

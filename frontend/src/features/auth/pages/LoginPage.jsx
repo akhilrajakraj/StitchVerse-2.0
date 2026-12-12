@@ -5,6 +5,7 @@ import { useAuth } from '../../../context/AuthContext';
 
 // Import your local background image
 import bgImage from '../../../assets/images/backgroundindex.jpg';
+import { API_V1 } from '../../../shared/services/apiClient';
 
 export default function LoginPage() {
     // 1. Grab our Walkie-Talkie and Steering Wheel
@@ -36,7 +37,7 @@ export default function LoginPage() {
         try {
             // Send the knock to the Django Bouncer
             const response = await axios.post(
-                'http://localhost:8000/api/v1/accounts/login/',
+                `${API_V1}/accounts/login/`,
                 formData
             );
 
@@ -97,7 +98,8 @@ export default function LoginPage() {
             
             if (error.response && error.response.data) {
                 // DRF SimpleJWT usually puts the error in the 'detail' field
-                errorMessage = error.response.data.detail || "Invalid email or password.";
+                const d = error.response.data;
+                errorMessage = d.detail || d.non_field_errors?.[0] || d.message || "Invalid email or password.";
             }
 
             // Pop up the beautiful error modal!

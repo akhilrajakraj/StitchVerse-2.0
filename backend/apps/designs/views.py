@@ -134,3 +134,50 @@ class TailorDesignDetailAPIView(APIView):
     
     
     
+
+# ──────────────────────────────────────────────
+# CUSTOMER BROWSING
+# ──────────────────────────────────────────────
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+from apps.accounts.permissions import IsCustomer
+from apps.orders.models import CartItem, WishlistItem
+from .selectors import DesignBrowseSelectors
+from .serializers import BrowseDesignSerializer
+
+
+def _shop_context(request):
+    return {
+        'request': request,
+        'wishlist_ids': set(WishlistItem.objects.filter(customer=request.user).values_list('design_id', flat=True)),
+        'cart_ids': set(CartItem.objects.filter(customer=request.user).values_list('design_id', flat=True)),
+    }
+
+
+class BrowseDesignsAPIView(APIView):
+    """GET ?q=&category=&tailor=&min_price=&max_price=&sort=price_asc|price_desc|oldest"""
+    permission_classes = [IsCustomer]
+
+    def get(self, request):
+        p = request.query_params
+        try:
+            qs = DesignBrowseSelectors.search(
+                p.get('q'), p.get('category') or None, p.get('tailor') or None,
+                p.get('min_price'), p.get('max_price'), p.get('sort'))
+            data = BrowseDesignSerializer(qs[:200], many=True, context=_shop_context(request)).data
+        except DjangoValidationError:
+            return Response({'success': False, 'message': 'Invalid filter value.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response({'success': True, 'designs': data})
+
+
+class BrowseDesignDetailAPIView(APIView):
+    permission_classes = [IsCustomer]
+
+    def get(self, request, design_id):
+        d = DesignBrowseSelectors.catalogue().filter(id=design_id).first()
+        if not d:
+            return Response({'success': False, 'message': 'Design not found.'},
+                            status=status.HTTP_404_NOT_FOUND)
+        return Response({'success': True,
+                         'design': BrowseDesignSerializer(d, context=_shop_context(request)).data})

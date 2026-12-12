@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import NotificationBell from '../../features/reviews/components/NotificationBell';
 import AdminSidebar from '../../features/admin/components/AdminSidebar';
 
 export default function AdminLayout() {
@@ -26,6 +27,7 @@ export default function AdminLayout() {
                         <button onClick={toggleTheme} className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
                             <i className={`ri-${theme === 'light' ? 'moon' : 'sun'}-fill text-xl`}></i>
                         </button>
+                        <NotificationBell />
                         <button onClick={() => { logout(); navigate('/login'); }} className="text-sm font-bold text-red-600 bg-red-50 dark:bg-red-500/10 px-4 py-2 rounded-xl hover:bg-red-100">
                             Logout
                         </button>

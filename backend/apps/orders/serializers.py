@@ -59,6 +59,7 @@ class StitchRequestSerializer(serializers.ModelSerializer):
             'measurement',
             'reference_design',
             'expected_date',
+            'priority',
             'quoted_price',
             'status',
             'submitted_at',
@@ -195,6 +196,10 @@ class CreateStitchRequestSerializer(serializers.ModelSerializer):
         decimal_places=2,
         required=False,
     )
+    priority = serializers.ChoiceField(
+        choices=['standard', 'expedited'],
+        required=False,
+    )
     
     class Meta:
 
@@ -215,6 +220,7 @@ class CreateStitchRequestSerializer(serializers.ModelSerializer):
             'reference_design',
             'expected_date',
             'quoted_price',
+            'priority',
         ]
         read_only_fields = [
             'id',
@@ -252,6 +258,32 @@ class StitchRequestDetailSerializer(serializers.ModelSerializer):
     customer = UserSerializer(read_only=True)
     tailor = UserSerializer(read_only=True)
     garment_type = GarmentCategorySerializer(read_only=True)
+    status_logs = serializers.SerializerMethodField()
+    tailor_name = serializers.SerializerMethodField()
+    payment_id = serializers.SerializerMethodField()
+    has_review = serializers.SerializerMethodField()
+
+    def get_has_review(self, obj):
+        return obj.reviews.exists()
+
+    def get_status_logs(self, obj):
+        return [
+            {
+                'from_status': l.from_status,
+                'to_status': l.to_status,
+                'note': l.note,
+                'changed_at': l.changed_at,
+            }
+            for l in obj.status_logs.all()
+        ]
+
+    def get_tailor_name(self, obj):
+        p = getattr(obj.tailor, 'tailor_profile', None) if obj.tailor else None
+        return p.full_name if p else ''
+
+    def get_payment_id(self, obj):
+        pay = obj.payments.order_by('-created_at').first()
+        return str(pay.id) if pay else None
 
     class Meta:
 
@@ -261,6 +293,7 @@ class StitchRequestDetailSerializer(serializers.ModelSerializer):
             'id',
             'customer',
             'tailor',
+            'tailor_name',
             'name',
             'garment_type',
             'fabric',
@@ -271,11 +304,15 @@ class StitchRequestDetailSerializer(serializers.ModelSerializer):
             'measurement',
             'reference_design',
             'expected_date',
+            'priority',
             'quoted_price',
             'status',
             'submitted_at',
             'updated_at',
             'images',  # Nested images
+            'status_logs',
+            'payment_id',
+            'has_review',
         ]
 
         read_only_fields = [
@@ -286,3 +323,47 @@ class StitchRequestDetailSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
 
+
+
+
+class TailorStitchRequestSerializer(StitchRequestDetailSerializer):
+    """Tailor-facing view: adds customer contact info and the full measurement set."""
+
+    customer_info = serializers.SerializerMethodField()
+    measurements = serializers.SerializerMethodField()
+    is_general_pool = serializers.SerializerMethodField()
+
+    class Meta(StitchRequestDetailSerializer.Meta):
+        fields = StitchRequestDetailSerializer.Meta.fields + [
+            'customer_info', 'measurements', 'is_general_pool',
+        ]
+
+    def get_is_general_pool(self, obj):
+        return obj.tailor_id is None
+
+    def get_customer_info(self, obj):
+        p = getattr(obj.customer, 'customer_profile', None)
+        if not p:
+            return {'name': obj.customer.email}
+        # contact details are only revealed once the tailor owns the request
+        owned = obj.tailor_id is not None
+        return {
+            'name': p.full_name,
+            'phone': p.phone if owned else '',
+            'city': p.address.city if p.address else '',
+            'district': p.address.district if p.address else '',
+        }
+
+    def get_measurements(self, obj):
+        m = obj.measurement
+        if not m:
+            return {}
+        skip = {'id', 'customer', 'customer_id', 'created_at', 'updated_at', 'is_default', 'label'}
+        out = {}
+        for f in m._meta.fields:
+            if f.name in skip or f.name.endswith('_id'):
+                continue
+            v = getattr(m, f.name)
+            if v not in (None, ''):
+                out[f.name] = str(v)
+        return out

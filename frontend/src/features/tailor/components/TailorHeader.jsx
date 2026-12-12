@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from '../../../context/ThemeContext';
+import NotificationBell from '../../reviews/components/NotificationBell';
 import { useAuth } from '../../../context/AuthContext';
 
 export default function TailorHeader() {
@@ -20,19 +21,28 @@ export default function TailorHeader() {
         <div className="flex items-center justify-between">
 
           {/* LOGO - Notice the Blue color for Tailors! */}
-          <Link to="/tailor/dashboard" className="text-2xl font-bold text-blue-600 dark:text-blue-400" style={{fontFamily: 'Pacifico, cursive'}}>
+          <Link to="/tailor/dashboard" className="text-2xl font-bold text-purple-600 dark:text-purple-400" style={{fontFamily: 'Pacifico, cursive'}}>
             StitchVerse <span className="text-sm font-sans text-gray-500 dark:text-gray-400 ml-2">for Tailors</span>
           </Link>
 
           {/* TAILOR SPECIFIC NAVIGATION */}
           <nav className="hidden md:flex items-center space-x-8">
-            <Link to="/tailor/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+            <Link to="/tailor/dashboard" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               Dashboard
             </Link>
-            <Link to="/tailor/orders" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
-              Active Orders
+            <Link to="/tailor/requests" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              Requests
             </Link>
-            <Link to="/tailor/portfolio" className="text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors">
+            <Link to="/tailor/design-orders" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              Design Orders
+            </Link>
+            <Link to="/tailor/reviews" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              Reviews
+            </Link>
+            <Link to="/tailor/earnings" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
+              Earnings
+            </Link>
+            <Link to="/tailor/portfolio" className="text-gray-700 dark:text-gray-300 hover:text-purple-600 dark:hover:text-purple-400 font-medium transition-colors">
               My Portfolio
             </Link>
           </nav>
@@ -48,11 +58,7 @@ export default function TailorHeader() {
               <i className={`ri-${theme === 'light' ? 'moon' : 'sun'}-fill text-xl`}></i>
             </button>
 
-            {/* Notifications */}
-            <button className="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors cursor-pointer relative">
-              <i className="ri-notification-3-line text-xl"></i>
-              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-gray-900"></span>
-            </button>
+            <NotificationBell />
 
             {/* Logout Button */}
             <button 

@@ -20,13 +20,13 @@ export default function TailorCTA() {
         <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
           <Link 
             to="/tailor/register"
-            className="bg-white text-blue-600 px-10 py-4 rounded-lg text-lg font-bold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 whitespace-nowrap cursor-pointer shadow-lg"
+            className="bg-white text-purple-600 px-10 py-4 rounded-lg text-lg font-bold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 whitespace-nowrap cursor-pointer shadow-lg"
           >
             Start Your Journey
           </Link>
           <Link 
             to="/tailor/dashboard-demo"
-            className="border-2 border-white text-white px-10 py-4 rounded-lg text-lg font-bold hover:bg-white hover:text-blue-600 transition-all duration-300 whitespace-nowrap cursor-pointer"
+            className="border-2 border-white text-white px-10 py-4 rounded-lg text-lg font-bold hover:bg-white hover:text-purple-600 transition-all duration-300 whitespace-nowrap cursor-pointer"
           >
             View Dashboard Demo
           </Link>
@@ -103,13 +103,13 @@ export default function TailorCTA() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
               to="/tailor/register"
-              className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors cursor-pointer whitespace-nowrap"
+              className="bg-purple-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors cursor-pointer whitespace-nowrap"
             >
               Join Free Today
             </Link>
             <Link 
               to="/tailor/consultation"
-              className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors cursor-pointer whitespace-nowrap"
+              className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-purple-600 transition-colors cursor-pointer whitespace-nowrap"
             >
               Schedule Consultation
             </Link>

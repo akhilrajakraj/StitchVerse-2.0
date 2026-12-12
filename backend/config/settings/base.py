@@ -15,7 +15,8 @@ from decouple import config
 from datetime import timedelta
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent
+# backend/ (this file lives in backend/config/settings/)
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 # Quick-start development settings - unsuitable for production
@@ -27,7 +28,7 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=lambda v: [h.strip() for h in v.split(',') if h.strip()])
 
 
 # Application definition
@@ -58,6 +59,7 @@ INSTALLED_APPS = [
     'apps.delivery',
     'apps.support',
     'apps.analytics',
+    'apps.ai',
 ]
 
 MIDDLEWARE = [
@@ -94,12 +96,19 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+# SQLite by default; set DB_ENGINE=django.db.backends.postgresql (+ DB_NAME/USER/PASSWORD/HOST/PORT) in .env to switch.
+DB_ENGINE = config('DB_ENGINE', default='django.db.backends.sqlite3')
+if DB_ENGINE.endswith('sqlite3'):
+    DATABASES = {'default': {'ENGINE': DB_ENGINE, 'NAME': config('DB_NAME', default=str(BASE_DIR / 'db.sqlite3'))}}
+else:
+    DATABASES = {'default': {
+        'ENGINE': DB_ENGINE,
+        'NAME': config('DB_NAME'),
+        'USER': config('DB_USER', default=''),
+        'PASSWORD': config('DB_PASSWORD', default=''),
+        'HOST': config('DB_HOST', default='localhost'),
+        'PORT': config('DB_PORT', default=''),
+    }}
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
@@ -141,7 +150,8 @@ STATIC_URL = 'static/'
 
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = BASE_DIR.parent / 'media'
+MEDIA_ROOT = Path(config('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -156,7 +166,15 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_THROTTLE_RATES': {
+        'contact': '5/hour',
+        'password_reset': '10/hour',
+        'availability': '120/hour',
+    },
 }
+
+FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
+PASSWORD_RESET_TIMEOUT_MINUTES = 60
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
@@ -176,8 +194,27 @@ SIMPLE_JWT = {
     'USER_ID_CLAIM': 'user_id',
 }
 
-CORS_ALLOWED_ORIGINS = [
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS', default='http://localhost:5173',
+    cast=lambda v: [o.strip() for o in v.split(',') if o.strip()],
+)
 
-    "http://localhost:5173",
+# ── Email (dev default prints to the console; set EMAIL_HOST etc. in .env for real SMTP) ──
+EMAIL_BACKEND = config(
+    'EMAIL_BACKEND',
+    default='django.core.mail.backends.console.EmailBackend',
+)
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='StitchVerse <no-reply@stitchverse.local>')
 
-]
+
+# ── AI (see docs/AI.md). Disabled by default; every AI feature goes through apps.ai.services ──
+AI_ENABLED = config('AI_ENABLED', default=False, cast=bool)
+AI_PROVIDER = config('AI_PROVIDER', default='disabled')   # 'disabled' | 'anthropic' | your own registered provider
+AI_MODEL = config('AI_MODEL', default='')
+AI_API_KEY = config('AI_API_KEY', default='')
+AI_TIMEOUT_SECONDS = config('AI_TIMEOUT_SECONDS', default=30, cast=int)

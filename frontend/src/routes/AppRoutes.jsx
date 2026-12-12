@@ -29,6 +29,36 @@ import UploadDesignPage from '../features/tailor/pages/UploadDesignPage';
 import TailorProfilePage from '../features/tailor/pages/TailorProfilePage';
 import StudioPortfolioPage from '../features/tailor/pages/StudioPortfolioPage';
 import CustomerLayout from '../shared/layouts/CustomerLayout';
+import TailorRequestsPage from '../features/tailor/pages/TailorRequestsPage';
+import TailorRequestDetailPage from '../features/tailor/pages/TailorRequestDetailPage';
+import TailorEarningsPage from '../features/tailor/pages/TailorEarningsPage';
+import CustomerDesignFeed from '../features/designs/pages/CustomerDesignFeed';
+import CustomerDesignDetail from '../features/designs/pages/CustomerDesignDetail';
+import RequestCustomization from '../features/designs/pages/RequestCustomization';
+import CustomerCart from '../features/customer/pages/CustomerCart';
+import CustomerWishlist from '../features/customer/pages/CustomerWishlist';
+import CustomerDesignOrders from '../features/customer/pages/CustomerDesignOrders';
+import TailorDesignOrdersPage from '../features/tailor/pages/TailorDesignOrdersPage';
+import AdminDesignOrdersPage from '../features/admin/pages/AdminDesignOrdersPage';
+import TailorReviewsPage from '../features/reviews/pages/TailorReviewsPage';
+import AdminReviewsPage from '../features/admin/pages/AdminReviewsPage';
+import AboutPage from '../features/public/pages/AboutPage';
+import ContactPage from '../features/public/pages/ContactPage';
+import TermsPage from '../features/public/pages/TermsPage';
+import PrivacyPage from '../features/public/pages/PrivacyPage';
+import ForgotPassword from '../features/auth/pages/ForgotPassword';
+import ResetPassword from '../features/auth/pages/ResetPassword';
+import TailorLandingPage from '../features/tailor/pages/TailorLandingPage';
+import TailorPortfolio from '../features/customer/pages/TailorPortfolio';
+import AdminReportsPage from '../features/admin/pages/AdminReportsPage';
+import AdminMessagesPage from '../features/admin/pages/AdminMessagesPage';
+import PaymentPage from '../features/payments/pages/PaymentPage';
+import ReceiptPage from '../features/payments/pages/ReceiptPage';
+import AdminTailorsPage from '../features/admin/pages/AdminTailorsPage';
+import AdminCustomersPage from '../features/admin/pages/AdminCustomersPage';
+import AdminRequestsPage from '../features/admin/pages/AdminRequestsPage';
+import AdminPaymentsPage from '../features/admin/pages/AdminPaymentsPage';
+import AdminDesignsPage from '../features/admin/pages/AdminDesignsPage';
 
 import CustomerProfile from '../features/customer/pages/CustomerProfile';
 import CustomerMeasurements from '../features/customer/pages/CustomerMeasurements';
@@ -45,8 +75,14 @@ export default function AppRoutes() {
             <Route element={<MainLayout />}>
                 {/* Guest Accessible Pages */}
                 <Route path="/" element={<HomePage />} />
-                {/* <Route path="/about" element={<AboutPage />} /> */}
-                {/* <Route path="/contact" element={<ContactPage />} /> */}
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/for-tailors" element={<TailorLandingPage />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/register" element={<Navigate to="/register/customer" replace />} />
                 
                 {/* Guest Authentication Action Portals */}
                 <Route path="/login" element={<LoginPage />} />
@@ -76,6 +112,17 @@ export default function AppRoutes() {
                     <Route path="/customer/new-stitch-request" element={<ProtectedRoute allowedRoles={['customer']}><NewStitchRequest /></ProtectedRoute>} />
                     <Route path="/customer/stitch-request-details" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDashboardList /></ProtectedRoute>} />
                     <Route path="/customer/stitch-request-details/:id" element={<ProtectedRoute allowedRoles={['customer']}><CustomerStitchReqDetails /></ProtectedRoute>} />
+                    <Route path="/customer/designs" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDesignFeed /></ProtectedRoute>} />
+                    <Route path="/customer/designs/:id/customize" element={<ProtectedRoute allowedRoles={['customer']}><RequestCustomization /></ProtectedRoute>} />
+                    <Route path="/customer/designs/:id" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDesignDetail /></ProtectedRoute>} />
+                    <Route path="/customer/cart" element={<ProtectedRoute allowedRoles={['customer']}><CustomerCart /></ProtectedRoute>} />
+                    <Route path="/customer/wishlist" element={<ProtectedRoute allowedRoles={['customer']}><CustomerWishlist /></ProtectedRoute>} />
+                    <Route path="/customer/design-orders" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDesignOrders /></ProtectedRoute>} />
+                    <Route path="/customer/pay-order/:id" element={<ProtectedRoute allowedRoles={['customer']}><PaymentPage kind="design_order" /></ProtectedRoute>} />
+                    <Route path="/customer/tailors/:tailorId/reviews" element={<ProtectedRoute allowedRoles={['customer']}><TailorReviewsPage /></ProtectedRoute>} />
+                    <Route path="/customer/tailors/:tailorId" element={<ProtectedRoute allowedRoles={['customer']}><TailorPortfolio /></ProtectedRoute>} />
+                    <Route path="/customer/pay/:id" element={<ProtectedRoute allowedRoles={['customer']}><PaymentPage /></ProtectedRoute>} />
+                    <Route path="/customer/receipt/:paymentId" element={<ProtectedRoute allowedRoles={['customer']}><ReceiptPage /></ProtectedRoute>} />
                     <Route path="/customer/explore-tailors" element={<ProtectedRoute allowedRoles={['customer']}><ExploreTailors /></ProtectedRoute>} />
             </Route>
 
@@ -96,8 +143,11 @@ export default function AppRoutes() {
                     <Route path="/tailor/upload" element={<ProtectedRoute allowedRoles={['tailor']}><UploadDesignPage /></ProtectedRoute>} />
                     <Route path="/tailor/profile" element={<ProtectedRoute allowedRoles={['tailor']}><TailorProfilePage /></ProtectedRoute>} />
                     <Route path="/tailor/portfolio" element={<ProtectedRoute allowedRoles={['tailor']}><StudioPortfolioPage /></ProtectedRoute>} />
-                {/*    <Route path="/tailor/orders" element={<ProtectedRoute allowedRoles={['tailor']}><TailorOrdersPage /></ProtectedRoute>} />
-                */}
+                    <Route path="/tailor/requests" element={<ProtectedRoute allowedRoles={['tailor']}><TailorRequestsPage /></ProtectedRoute>} />
+                    <Route path="/tailor/requests/:id" element={<ProtectedRoute allowedRoles={['tailor']}><TailorRequestDetailPage /></ProtectedRoute>} />
+                    <Route path="/tailor/design-orders" element={<ProtectedRoute allowedRoles={['tailor']}><TailorDesignOrdersPage /></ProtectedRoute>} />
+                    <Route path="/tailor/reviews" element={<ProtectedRoute allowedRoles={['tailor']}><TailorReviewsPage /></ProtectedRoute>} />
+                    <Route path="/tailor/earnings" element={<ProtectedRoute allowedRoles={['tailor']}><TailorEarningsPage /></ProtectedRoute>} />
     
             </Route>
 
@@ -114,6 +164,15 @@ export default function AppRoutes() {
                     } 
                 />
                 
+                <Route path="/admin/tailors" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminTailorsPage /></ProtectedRoute>} />
+                <Route path="/admin/customers" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminCustomersPage /></ProtectedRoute>} />
+                <Route path="/admin/orders" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminRequestsPage /></ProtectedRoute>} />
+                <Route path="/admin/design-orders" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminDesignOrdersPage /></ProtectedRoute>} />
+                <Route path="/admin/reviews" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminReviewsPage /></ProtectedRoute>} />
+                <Route path="/admin/reports" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminReportsPage /></ProtectedRoute>} />
+                <Route path="/admin/messages" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminMessagesPage /></ProtectedRoute>} />
+                <Route path="/admin/designs" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminDesignsPage /></ProtectedRoute>} />
+                <Route path="/admin/payments" element={<ProtectedRoute allowedRoles={['admin', 'staff']}><AdminPaymentsPage /></ProtectedRoute>} />
                 {/* Secured Vendor Verification Dashboard Table */}
                 {/*
                 <Route 
